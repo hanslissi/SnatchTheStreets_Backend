@@ -1,0 +1,17 @@
+{
+  "name": "snatchthemap_backend",
+  "version": "1.0.0",
+  "description": "The Express backend for Snatch the Map",
+  "main": "app.js",
+  "scripts": {
+    "test": "node app.js"
+  },
+  "author": "Johannes Riedmüller",
+  "license": "ISC",
+  "devDependencies": {
+    "nodemon": "^3.1.10"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}
