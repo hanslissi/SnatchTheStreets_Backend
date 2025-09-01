@@ -1,12 +1,13 @@
 import { Response } from "express";
 import httpStatus from "../constants/httpStatus";
-import { type FieldIssues } from "../types/ResponseTypes";
 import { config } from "../envConfig";
-import { appendQueryParams } from "./urlUtils";
+import { FieldIssues } from "../middlewares/validateRequestSchema";
+import { appendQueryParams } from "../util/urlUtils";
+import { AppErrorType } from "../types/errors";
 
 export const serverError = (res: Response) => {
   return res.status(httpStatus.INTERNAL_SERVER_ERROR).json({
-    error: "INTERNAL_SERVER_ERROR",
+    error: AppErrorType.INTERNAL_SERVER_ERROR,
     message: "Well, something failed...",
   });
 };
@@ -21,6 +22,8 @@ export const badRequest = (res: Response, issues: FieldIssues = []) => {
 
 export const authFailed = (res: Response, redirectUrl?: string) => {
   return res.redirect(
-    appendQueryParams(redirectUrl ?? config.FRONTEND_BASE_URL, { error: "auth_failed" })
+    appendQueryParams(redirectUrl ?? config.FRONTEND_BASE_URL, {
+      error: AppErrorType.AUTH_ERROR,
+    })
   );
 };

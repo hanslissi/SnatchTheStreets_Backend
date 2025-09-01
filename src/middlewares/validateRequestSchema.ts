@@ -1,7 +1,14 @@
 import { NextFunction, Request, Response } from "express";
 import { ZodError, ZodType } from "zod";
-import { badRequest, serverError } from "../util/responseTemplates";
-import { FieldIssues } from "../types/ResponseTypes";
+import { badRequest, serverError } from "../helpers/responseHelpers";
+
+export type FieldIssue = {
+  field: string;
+  error: string;
+};
+
+export type FieldIssues = Array<FieldIssue>;
+
 
 const handleZodParseError = (res: Response, error: unknown, fieldType: 'params' | 'query' | 'body') => {
   if (error instanceof ZodError) {

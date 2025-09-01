@@ -1,5 +1,5 @@
 import express, { Request, Response } from "express";
-import authRoutes from "./routes/auth";
+import authRoutes from "./routes/auth/auth.routes";
 
 const app = express();
 

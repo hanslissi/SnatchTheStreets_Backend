@@ -1,13 +1,10 @@
 import { google } from "googleapis";
-import { config } from "../envConfig";
-import crypto from "crypto";
-import { GoogleUserData } from "../types/auth";
-import { TokenPayload } from "google-auth-library";
-import { getRobohashPictureUrl } from "../util/urlUtils";
+import { config } from "../../envConfig";
+import { Credentials, TokenPayload } from "google-auth-library";
+import { getRobohashPictureUrl } from "../../util/urlUtils";
+import { CreateUserDTO } from "../../dto/userDto";
 
 const DEFAULT_SCOPES = ["openid", "email", "profile"];
-
-export const generateStateValue = () => crypto.randomBytes(32).toString("hex");
 
 export const oauth2Client = new google.auth.OAuth2(
   config.GOOGLE_CLIENT_ID,
@@ -37,11 +34,23 @@ export const verifyIdToken = (idToken: string) => {
   });
 };
 
-export const extractGoogleUserData = (payload: TokenPayload): GoogleUserData => {
+export const extractUserFromTokens = async (tokens: Credentials) => {
+  const ticket = await verifyIdToken(`${tokens.id_token}`);
+  const payload = ticket.getPayload();
+
+  if (!payload) throw new Error("IdToken payload could not be read");
+  
   const { sub: id, email, name } = payload;
 
   if (!email) throw new Error("Google user email not found");
   if (!name) throw new Error("Google user name not found");
 
-  return { id, email, name, picture_url: getRobohashPictureUrl(id) };
+  const user: CreateUserDTO = {
+    googleId: id,
+    email,
+    name,
+    pictureUrl: getRobohashPictureUrl(id)
+  };
+
+  return user;
 };

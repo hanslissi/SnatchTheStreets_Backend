@@ -1,22 +1,16 @@
-export enum ErrorType {
-  UNKNOWN_ERROR = 'unknown_error'
+export enum AppErrorType {
+  AUTH_ERROR = 'auth_error',
+  DATABASE_ERROR = 'database_error',
+  UNKNOWN_ERROR = 'unknown_error',
+  INTERNAL_SERVER_ERROR = 'internal_server_error'
 }
 
-export enum AuthErrorType {
-  OAUTH_ERROR = 'oauth_error',
-  DATABASE_ERROR = 'database_error', 
-  VALIDATION_ERROR = 'validation_error',
-  TOKEN_ERROR = 'token_error',
-  UNKNOWN_ERROR = 'unknown_error'
-}
-
-export class AuthError extends Error {
+export class AppError extends Error {
   constructor(
-    public type: AuthErrorType,
+    public type: AppErrorType,
     public message: string,
-    public userMessage: string,
   ) {
     super(message);
-    this.name = 'AuthError';
+    this.name = 'AppError';
   }
 }

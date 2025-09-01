@@ -1,7 +1,7 @@
 import { Router } from "express";
-import { googleLogin, googleExchangeToken } from "../controllers/auth";
-import { validateQuery } from "../middlewares/validateRequestSchema";
-import { googleExchangeTokenQuerySchema } from "../schemas/auth";
+import { googleLogin, googleExchangeToken } from "./auth.controller";
+import { validateQuery } from "../../middlewares/validateRequestSchema";
+import { googleExchangeTokenQuerySchema } from "./auth.schemas";
 
 const router = Router();
 
