@@ -6,13 +6,12 @@ import {
 } from "../../integrations/google/googleAuth";
 import { googleExchangeTokenQuerySchema } from "./auth.schemas";
 import { config } from "../../envConfig";
-import { appendQueryParams } from "../../util/urlUtils";
 import { GaxiosError } from "gaxios";
-import jwt from "jsonwebtoken";
 import { findOrCreateUser } from "./auth.service";
-import z from "zod";
 import { AppError } from "../../types/errors";
-import { authFailed } from "../../helpers/responseHelpers";
+import { authFailed, redirectToLogin } from "../../helpers/responseHelpers";
+import jwt from "jsonwebtoken";
+import z from "zod";
 
 export const googleLogin = (_: Request, res: Response) => {
   const googleAuthUrl = getGoogleAuthUrl();
@@ -23,7 +22,7 @@ export const googleExchangeToken = async (req: Request, res: Response) => {
   const vQuery = req.validatedQuery as z.infer<typeof googleExchangeTokenQuerySchema>;
 
   if (vQuery.error) {
-    return res.redirect(appendQueryParams(config.FRONTEND_BASE_URL, { error: vQuery.error }));
+    return redirectToLogin(res, { error: vQuery.error });
   }
 
   if (!vQuery.code) {
@@ -45,14 +44,12 @@ export const googleExchangeToken = async (req: Request, res: Response) => {
       path: "/",
     });
 
-    return res.redirect(config.FRONTEND_BASE_URL + "/dashboard");
+    return redirectToLogin(res, { success: true });
   } catch (err) {
     console.error("Error on google auth token exchange/user login and creation:", err);
 
     if (err instanceof AppError) {
-      return res.redirect(
-        appendQueryParams(config.FRONTEND_BASE_URL, { error: err.type })
-      );
+      return redirectToLogin(res, { error: err.type });
     }
 
     if (err instanceof GaxiosError && err.response?.data) {

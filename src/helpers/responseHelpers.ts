@@ -4,6 +4,7 @@ import { config } from "../envConfig";
 import { FieldIssues } from "../middlewares/validateRequestSchema";
 import { appendQueryParams } from "../util/urlUtils";
 import { AppErrorType } from "../types/errors";
+import { FRONTEND_LOGIN_PATH } from "../constants/frontendPaths";
 
 export const serverError = (res: Response) => {
   return res.status(httpStatus.INTERNAL_SERVER_ERROR).json({
@@ -20,10 +21,17 @@ export const badRequest = (res: Response, issues: FieldIssues = []) => {
   });
 };
 
-export const authFailed = (res: Response, redirectUrl?: string) => {
+export const authFailed = (res: Response) => {
+  return redirectToLogin(res, {
+    error: AppErrorType.AUTH_ERROR,
+  });
+};
+
+export const redirectToLogin = (
+  res: Response,
+  params: Record<string, string | number | boolean>
+) => {
   return res.redirect(
-    appendQueryParams(redirectUrl ?? config.FRONTEND_BASE_URL, {
-      error: AppErrorType.AUTH_ERROR,
-    })
+    appendQueryParams(`${config.FRONTEND_BASE_URL}${FRONTEND_LOGIN_PATH}`, params)
   );
 };

@@ -1,4 +1,4 @@
-import { Client, DatabaseError } from "pg";
+import { Client } from "pg";
 
 const client = new Client({
   user: process.env.POSTGRES_DB_APP_USER,
