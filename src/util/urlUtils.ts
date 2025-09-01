@@ -13,3 +13,7 @@ export const appendQueryParams = (url: string, params: Record<string, string | n
 
   return urlObj.toString();
 }
+
+export const getRobohashPictureUrl = (id: string) => {
+  return `https://robohash.org/${id}?set=set2`;
+}

@@ -1,5 +1,5 @@
 import { NextFunction, Request, Response } from "express";
-import z, { ZodError, ZodType } from "zod";
+import { ZodError, ZodType } from "zod";
 import { badRequest, serverError } from "../util/responseTemplates";
 import { FieldIssues } from "../types/ResponseTypes";
 

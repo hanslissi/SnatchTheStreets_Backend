@@ -7,6 +7,7 @@ const envSchema = z.object({
   GOOGLE_CLIENT_SECRET: z.string(),
   JWT_SECRET: z.string(),
   FRONTEND_BASE_URL: z.url(),
+  NODE_ENV: z.enum(["development", "production"])
 });
 
 export const config = envSchema.parse(process.env);
