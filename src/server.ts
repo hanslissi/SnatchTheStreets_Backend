@@ -14,4 +14,6 @@ app.get("/", (req: Request, res: Response) => {
 
 app.use("/auth", authRoutes);
 
+app.use("/snatchArenas", snatchArenaRoutes);
+
 export default app;

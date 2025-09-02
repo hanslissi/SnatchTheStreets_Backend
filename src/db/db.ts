@@ -1,6 +1,6 @@
-import { Client } from "pg";
+import { Pool } from "pg";
 
-const client = new Client({
+const pool = new Pool({
   user: process.env.POSTGRES_DB_APP_USER,
   password: process.env.POSTGRES_DB_APP_PASSWORD,
   host: process.env.POSTGRES_DB_APP_HOST,
@@ -8,6 +8,4 @@ const client = new Client({
   database: process.env.POSTGRES_DB_APP_DB_NAME,
 });
 
-client.connect();
-
-export default client;
+export default pool;

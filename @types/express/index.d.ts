@@ -8,6 +8,7 @@ declare global {
       validatedQuery?: any;
       validatedBody?: any;
       validatedCookies?: any;
+      validatedHeaders?: any;
       loggedInUser?: UserRecord;
     }
   }
