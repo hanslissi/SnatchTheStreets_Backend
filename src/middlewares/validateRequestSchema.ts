@@ -9,8 +9,11 @@ export type FieldIssue = {
 
 export type FieldIssues = Array<FieldIssue>;
 
-
-const handleZodParseError = (res: Response, error: unknown, fieldType: 'params' | 'query' | 'body') => {
+const defaultHandleZodParseError = (
+  res: Response,
+  error: unknown,
+  fieldType: "params" | "query" | "body" | "cookies"
+) => {
   if (error instanceof ZodError) {
     const fieldIssues: FieldIssues = error.issues.map((issue) => ({
       field: `${fieldType}.${issue.path.join(".")}`,
@@ -23,35 +26,74 @@ const handleZodParseError = (res: Response, error: unknown, fieldType: 'params' 
   }
 };
 
-export const validateParams = <T extends ZodType>(schema: T) => {
+export const validateParams = <T extends ZodType>(
+  schema: T,
+  onError: (
+    res: Response,
+    error: unknown,
+    fieldType: "params"
+  ) => Response | void = defaultHandleZodParseError
+) => {
   return (req: Request, res: Response, next: NextFunction) => {
     try {
       req.validatedParams = schema.parse(req.params);
       next();
     } catch (error) {
-      return handleZodParseError(res, error, 'params');
+      return onError(res, error, "params");
     }
   };
 };
 
-export const validateQuery = <T extends ZodType>(schema: T) => {
+export const validateQuery = <T extends ZodType>(
+  schema: T,
+  onError: (
+    res: Response,
+    error: unknown,
+    fieldType: "query"
+  ) => Response | void = defaultHandleZodParseError
+) => {
   return (req: Request, res: Response, next: NextFunction) => {
     try {
       req.validatedQuery = schema.parse(req.query);
       next();
     } catch (error) {
-      return handleZodParseError(res, error, 'query');
+      return onError(res, error, "query");
     }
   };
 };
 
-export const validateBody = <T extends ZodType>(schema: T) => {
+export const validateBody = <T extends ZodType>(
+  schema: T,
+  onError: (
+    res: Response,
+    error: unknown,
+    fieldType: "body"
+  ) => Response | void = defaultHandleZodParseError
+) => {
   return (req: Request, res: Response, next: NextFunction) => {
     try {
       req.validatedBody = schema.parse(req.body);
       next();
     } catch (error) {
-      return handleZodParseError(res, error, 'body');
+      return onError(res, error, "body");
+    }
+  };
+};
+
+export const validateCookies = <T extends ZodType>(
+  schema: T,
+  onError: (
+    res: Response,
+    error: unknown,
+    fieldType: "cookies"
+  ) => Response | void = defaultHandleZodParseError
+) => {
+  return (req: Request, res: Response, next: NextFunction) => {
+    try {
+      req.validatedCookies = schema.parse(req.cookies);
+      next();
+    } catch (error) {
+      return onError(res, error, "cookies");
     }
   };
 };

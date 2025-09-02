@@ -12,6 +12,16 @@ export const findUserByGoogleId = async (googleId: string) => {
   return userResult.rows[0] ? userResult.rows[0] : null;
 };
 
+export const findUserById = async (userId: number) => {
+  const userResult = await db.query<UserRecord>(
+    `SELECT id, google_id, email, username, profile_picture_url, created_at, last_active_at 
+     FROM users 
+     WHERE id = $1`,
+    [userId]
+  );
+  return userResult.rows[0] ? userResult.rows[0] : null;
+};
+
 export const createUser = async (userData: CreateUserDTO) => {
   const { googleId, email, name, pictureUrl } = userData;
 
