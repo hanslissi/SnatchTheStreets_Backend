@@ -1,8 +1,8 @@
 import { google } from "googleapis";
 import { config } from "../../envConfig";
-import { Credentials, TokenPayload } from "google-auth-library";
+import { Credentials } from "google-auth-library";
 import { getRobohashPictureUrl } from "../../util/urlUtils";
-import { CreateUserDTO } from "../../dto/userDto";
+import { CreateUserInput } from "../../db/user/user.types";
 
 const DEFAULT_SCOPES = ["openid", "email", "profile"];
 
@@ -45,7 +45,7 @@ export const extractUserFromTokens = async (tokens: Credentials) => {
   if (!email) throw new Error("Google user email not found");
   if (!name) throw new Error("Google user name not found");
 
-  const user: CreateUserDTO = {
+  const user: CreateUserInput = {
     googleId: id,
     email,
     name,
