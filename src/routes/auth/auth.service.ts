@@ -1,7 +1,7 @@
 import { DatabaseError } from "pg";
 import { createUser, findUserByGoogleId, updateLastActive } from "../../db/user/user.queries";
-import { CreateUserDTO } from "../../dto/userDto";
 import { AppError, AppErrorType } from "../../types/errors";
+import { CreateUserInput } from "../../db/user/user.types";
 
 /**
  * Finds id of user of the user data given or creates it, if it doesn't yet exist
@@ -9,7 +9,7 @@ import { AppError, AppErrorType } from "../../types/errors";
  * @returns the internal user id of the user (new id if created, existing one if exists)
  * @throws {AppError} if database operations fail
  */
-export const findOrCreateUser = async (userData: CreateUserDTO): Promise<number> => {
+export const findOrCreateUser = async (userData: CreateUserInput): Promise<number> => {
   try {
     // Try to find existing user
     const user = await findUserByGoogleId(userData.googleId);

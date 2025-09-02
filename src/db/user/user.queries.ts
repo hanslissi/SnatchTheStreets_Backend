@@ -1,6 +1,5 @@
-import { CreateUserDTO } from "../../dto/userDto";
+import { CreateUserInput, UserInsertResult, UserRecord } from "./user.types";
 import db from "../db";
-import { UserInsertResult, UserRecord } from "./user.types";
 
 export const findUserByGoogleId = async (googleId: string) => {
   const userResult = await db.query<UserRecord>(
@@ -22,7 +21,7 @@ export const findUserById = async (userId: number) => {
   return userResult.rows[0] ? userResult.rows[0] : null;
 };
 
-export const createUser = async (userData: CreateUserDTO) => {
+export const createUser = async (userData: CreateUserInput) => {
   const { googleId, email, name, pictureUrl } = userData;
 
   const insertResult = await db.query<UserInsertResult>(
