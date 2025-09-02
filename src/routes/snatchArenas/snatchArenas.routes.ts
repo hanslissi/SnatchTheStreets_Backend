@@ -1,8 +1,10 @@
 import { Router } from "express";
-import { createNewSnatchArena } from "./snatchArenas.controller";
+import { createNewSnatchArena, joinExistingSnatchArena } from "./snatchArenas.controller";
 
 const router = Router();
 
-router.post("/", createNewSnatchArena)
+router.post("/", createNewSnatchArena);
+
+router.put("/:arenaCode/join", joinExistingSnatchArena);
 
 export default router;

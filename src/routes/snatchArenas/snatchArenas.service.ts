@@ -1,4 +1,7 @@
-import { CreateSnatchArenaInput } from "../../db/snatchArena/snatchArena.types";
+import {
+  CreateSnatchArenaContenderInput,
+  CreateSnatchArenaInput,
+} from "../../db/snatchArena/snatchArena.types";
 import { randomHexColor } from "../../util/colorUtils";
 import { DatabaseError } from "pg";
 import { AppError, AppErrorType } from "../../types/errors";
@@ -46,7 +49,7 @@ export const createSnatchArena = async (arenaData: CreateSnatchArenaInput) => {
     if (error instanceof DatabaseError) {
       // PostgreSQL unique violation
       if (error.code === "23505") {
-        throw new AppError(AppErrorType.DATABASE_ERROR, `Duplicate data: ${error.detail}`);
+        throw new AppError(AppErrorType.DATABASE_DUPLICATE, `Duplicate data: ${error.detail}`);
       }
 
       if (error.code === "ECONNREFUSED" || error.code === "ENOTFOUND") {
@@ -57,5 +60,32 @@ export const createSnatchArena = async (arenaData: CreateSnatchArenaInput) => {
     throw new AppError(AppErrorType.DATABASE_ERROR, `Database operation failed`);
   } finally {
     dbClient.release();
+  }
+};
+
+export const joinSnatchArena = async (arenaContenderData: CreateSnatchArenaContenderInput) => {
+  try {
+    await SnatchArenaDB.createSnatchArenaContender(arenaContenderData);
+  } catch (error) {
+    if (error instanceof DatabaseError) {
+      // PostgreSQL unique violation
+      if (error.code === "23505") {
+        throw new AppError(AppErrorType.DATABASE_DUPLICATE, `Duplicate data: ${error.detail}`);
+      }
+
+      // PostgreSQL foreign key violation
+      if (error.code === "23503") {
+        throw new AppError(
+          AppErrorType.DATABASE_NOT_FOUND,
+          `Referenced resource doesn't exist: ${error.detail}`
+        );
+      }
+
+      if (error.code === "ECONNREFUSED" || error.code === "ENOTFOUND") {
+        throw new AppError(AppErrorType.DATABASE_ERROR, "Database connection failed");
+      }
+    }
+
+    throw new AppError(AppErrorType.DATABASE_ERROR, `Database operation failed`);
   }
 };

@@ -1,17 +1,17 @@
 export enum AppErrorType {
-  AUTH_ERROR = 'auth_error',
-  DATABASE_ERROR = 'database_error',
-  NOT_FOUND = 'not_found',
-  UNKNOWN_ERROR = 'unknown_error',
-  INTERNAL_SERVER_ERROR = 'internal_server_error'
+  AUTH_ERROR = "auth_error",
+  DATABASE_ERROR = "db_error",
+  DATABASE_DUPLICATE = "db_duplicate",
+  DATABASE_NOT_FOUND = "db_not_found",
+  NOT_FOUND = "not_found",
+  UNKNOWN_ERROR = "unknown_error",
+  INTERNAL_SERVER_ERROR = "internal_server_error",
 }
 
 export class AppError extends Error {
-  constructor(
-    public type: AppErrorType,
-    public message: string,
-  ) {
+  constructor(public type: AppErrorType, public message: string) {
     super(message);
-    this.name = 'AppError';
+    this.name = "AppError";
+    Object.setPrototypeOf(this, AppError.prototype); // ensures instanceof works
   }
 }

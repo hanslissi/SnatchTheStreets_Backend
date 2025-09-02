@@ -6,17 +6,33 @@ import { appendQueryParams } from "../util/urlUtils";
 import { AppErrorType } from "../types/errors";
 import { FRONTEND_LOGIN_PATH } from "../constants/frontendPaths";
 
-export const created = (res: Response, resourceName: string, createdResourceData: any) => {
-  return res.status(HttpStatusCode.Created).json({
+export const ok = (res: Response) => {
+  return res.sendStatus(HttpStatusCode.Ok);
+};
+
+export const created = (res: Response, resourceName: string, createdResourceData?: any) => {
+  const response: Record<string, any> = {
     message: `New ${resourceName} created`,
-    resource: createdResourceData
-  })
-}
+  };
+
+  if (createdResourceData !== undefined) {
+    response.resource = createdResourceData;
+  }
+
+  return res.status(HttpStatusCode.Created).json(response);
+};
 
 export const serverError = (res: Response) => {
   return res.status(HttpStatusCode.InternalServerError).json({
     error: AppErrorType.INTERNAL_SERVER_ERROR,
     message: "Well, something failed...",
+  });
+};
+
+export const notFound = (res: Response, resourceType: string, resourceId: number | string) => {
+  return res.status(HttpStatusCode.NotFound).json({
+    error: AppErrorType.DATABASE_NOT_FOUND,
+    message: `${resourceType} not found with id: ${resourceId}`,
   });
 };
 

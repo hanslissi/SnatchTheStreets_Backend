@@ -1,22 +1,31 @@
 import { Request, Response } from "express";
 import { checkAuth } from "../../middlewares/checkAuth/checkAuth";
-import { validateBody } from "../../middlewares/validateRequestSchema";
-import { CreateSnatchArenaBody, createSnatchArenaBodySchema } from "./snatchArenas.schemas";
+import { validateBody, validateParams } from "../../middlewares/validateRequestSchema";
+import {
+  CreateNewSnatchArenaBody,
+  createNewSnatchArenaBodySchema,
+  JoinExistingSnatchArenaBody,
+  joinExistingSnatchArenaBodySchema,
+  JoinExistingSnatchArenaParams,
+  joinExistingSnatchArenaParamsSchema,
+} from "./snatchArenas.schemas";
 import { UserRecord } from "../../db/user/user.types";
-import { created, serverError } from "../../helpers/responseHelpers";
-import { createSnatchArena } from "./snatchArenas.service";
+import { created, notFound, ok, serverError } from "../../helpers/responseHelpers";
+import { createSnatchArena, joinSnatchArena } from "./snatchArenas.service";
+import { randomHexColor } from "../../util/colorUtils";
+import { AppError, AppErrorType } from "../../types/errors";
 
 export const createNewSnatchArena = [
   // Only authenticated users can create arenas
   ...checkAuth,
 
   // Validate body structure (basically a required middleware)
-  validateBody(createSnatchArenaBodySchema),
+  validateBody(createNewSnatchArenaBodySchema),
 
   // createSnatchArena functionality with guaranteed body and logged in user
   async (req: Request, res: Response) => {
     const loggedInUser = req.loggedInUser as UserRecord;
-    const vBody = req.validatedBody as CreateSnatchArenaBody;
+    const vBody = req.validatedBody as CreateNewSnatchArenaBody;
 
     try {
       const createdArena = await createSnatchArena({
@@ -28,6 +37,46 @@ export const createNewSnatchArena = [
       return created(res, "SnatchArena", createdArena);
     } catch (error) {
       console.error("Error on snatch arena creation:", error);
+
+      return serverError(res);
+    }
+  },
+];
+
+export const joinExistingSnatchArena = [
+  // Only authenticated users can join arenas
+  ...checkAuth,
+
+  // Validate params, body structure (basically a required middleware)
+  validateParams(joinExistingSnatchArenaParamsSchema),
+  validateBody(joinExistingSnatchArenaBodySchema),
+
+  // joinExistingSnatchArena functionality with guaranteed params, body and logged in user
+  async (req: Request, res: Response) => {
+    const loggedInUser = req.loggedInUser as UserRecord;
+    const vParams = req.validatedParams as JoinExistingSnatchArenaParams;
+    const vBody = req.validatedBody as JoinExistingSnatchArenaBody;
+
+    try {
+      await joinSnatchArena({
+        userId: loggedInUser.id,
+        snatchArenaCode: vParams.arenaCode,
+        color: vBody.color ?? randomHexColor(),
+      });
+
+      return created(res, "SnatchArenaContender");
+    } catch (error) {
+      console.error("Error on joining snatch area:", error);
+
+      if (error instanceof AppError) {
+        if (error.type === AppErrorType.DATABASE_DUPLICATE) {
+          // user is already a contender in this arena => idempotency
+          return ok(res);
+        }
+        if (error.type === AppErrorType.DATABASE_NOT_FOUND) {
+          return notFound(res, "SnatchArena", vParams.arenaCode);
+        }
+      }
 
       return serverError(res);
     }
