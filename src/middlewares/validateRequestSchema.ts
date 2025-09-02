@@ -12,7 +12,7 @@ export type FieldIssues = Array<FieldIssue>;
 const defaultHandleZodParseError = (
   res: Response,
   error: unknown,
-  fieldType: "params" | "query" | "body" | "cookies"
+  fieldType: "params" | "query" | "body" | "cookies" | "headers"
 ) => {
   if (error instanceof ZodError) {
     const fieldIssues: FieldIssues = error.issues.map((issue) => ({
@@ -94,6 +94,24 @@ export const validateCookies = <T extends ZodType>(
       next();
     } catch (error) {
       return onError(res, error, "cookies");
+    }
+  };
+};
+
+export const validateHeaders = <T extends ZodType>(
+  schema: T,
+  onError: (
+    res: Response,
+    error: unknown,
+    fieldType: "headers"
+  ) => Response | void = defaultHandleZodParseError
+) => {
+  return (req: Request, res: Response, next: NextFunction) => {
+    try {
+      req.validatedHeaders = schema.parse(req.headers);
+      next();
+    } catch (error) {
+      return onError(res, error, "headers");
     }
   };
 };
