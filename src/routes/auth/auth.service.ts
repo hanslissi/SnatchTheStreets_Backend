@@ -20,12 +20,13 @@ export const findOrCreateUser = async (userData: CreateUserInput): Promise<numbe
 
     if (user !== null) {
       try {
-        updateLastActive(user.id, dbClient);
+        await updateLastActive(user.id, dbClient);
       } catch (updateError) {
         // It's not that big of a deal to have this update fail if it does
         console.warn("Failed to update last_active_at:", updateError);
       }
 
+      await dbClient.query("COMMIT");
       return user.id;
     }
 

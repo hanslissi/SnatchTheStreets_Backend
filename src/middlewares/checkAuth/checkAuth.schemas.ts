@@ -1,7 +1,7 @@
 import z from "zod";
 
-export const checkAuthHeadersSchema = z.object({
-  authorization: z.string(),
+export const checkAuthCookiesSchema = z.object({
+  auth_token: z.string(),
 });
 
-export type CheckAuthHeaders = z.infer<typeof checkAuthHeadersSchema>;
+export type CheckAuthCookies = z.infer<typeof checkAuthCookiesSchema>;

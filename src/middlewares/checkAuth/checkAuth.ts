@@ -2,10 +2,10 @@ import { NextFunction, Request, Response } from "express";
 import { AppError, AppErrorType } from "../../types/errors";
 import { config } from "../../envConfig";
 import { jwtPayloadSchema } from "../../types/payloadSchemas";
-import { validateHeaders } from "../validateRequestSchema";
+import { validateCookies } from "../validateRequestSchema";
 import { authFailed, redirectToLogin } from "../../helpers/responseHelpers";
 import { findUserById } from "../../db/user/user.queries";
-import { CheckAuthHeaders, checkAuthHeadersSchema } from "./checkAuth.schemas";
+import { CheckAuthCookies, checkAuthCookiesSchema } from "./checkAuth.schemas";
 import jwt from "jsonwebtoken";
 
 const handleErrorCookiesValidation = (res: Response) => {
@@ -14,14 +14,13 @@ const handleErrorCookiesValidation = (res: Response) => {
 
 export const checkAuth = [
   // Validate cookie structure (basically a required middleware)
-  validateHeaders(checkAuthHeadersSchema, handleErrorCookiesValidation),
+  validateCookies(checkAuthCookiesSchema, handleErrorCookiesValidation),
 
   // checkAuth functionality with guaranteed cookies
   async (req: Request, res: Response, next: NextFunction) => {
-    const vHeaders = req.validatedHeaders as CheckAuthHeaders;
+    const vCookies = req.validatedCookies as CheckAuthCookies;
     try {
-      const token = vHeaders.authorization.split(" ")[1]; // Remove trailing "Bearer "
-      const decoded = jwtPayloadSchema.parse(jwt.verify(token, config.JWT_SECRET));
+      const decoded = jwtPayloadSchema.parse(jwt.verify(vCookies.auth_token, config.JWT_SECRET));
       const userData = await findUserById(decoded.userId);
 
       if (!userData) {
