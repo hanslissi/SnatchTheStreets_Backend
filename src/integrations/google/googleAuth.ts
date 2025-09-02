@@ -3,6 +3,7 @@ import { config } from "../../envConfig";
 import { Credentials } from "google-auth-library";
 import { getRobohashPictureUrl } from "../../util/urlUtils";
 import { CreateUserInput } from "../../db/user/user.types";
+import { AppError, AppErrorType } from "../../types/errors";
 
 const DEFAULT_SCOPES = ["openid", "email", "profile"];
 
@@ -38,18 +39,18 @@ export const extractUserFromTokens = async (tokens: Credentials) => {
   const ticket = await verifyIdToken(`${tokens.id_token}`);
   const payload = ticket.getPayload();
 
-  if (!payload) throw new Error("IdToken payload could not be read");
-  
+  if (!payload) throw new AppError(AppErrorType.AUTH_ERROR, "IdToken payload could not be read");
+
   const { sub: id, email, name } = payload;
 
-  if (!email) throw new Error("Google user email not found");
-  if (!name) throw new Error("Google user name not found");
+  if (!email) throw new AppError(AppErrorType.AUTH_ERROR, "Google user email not found");
+  if (!name) throw new AppError(AppErrorType.AUTH_ERROR, "Google user name not found");
 
   const user: CreateUserInput = {
     googleId: id,
     email,
     name,
-    pictureUrl: getRobohashPictureUrl(id)
+    pictureUrl: getRobohashPictureUrl(id),
   };
 
   return user;
