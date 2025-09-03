@@ -1,4 +1,4 @@
-import { CreateUserInput, UserInsertResult, UserRecord } from "./user.types";
+import { CreateUserInput, UserRecord } from "./user.types";
 import { PoolClient } from "pg";
 import db from "../db";
 
@@ -43,7 +43,7 @@ export const createUser = async (userData: CreateUserInput, dbClient?: PoolClien
   const { googleId, email, name, pictureUrl } = userData;
 
   try {
-    const insertResult = await client.query<UserInsertResult>(
+    const insertResult = await client.query<{ id: number }>(
       `INSERT INTO users (google_id, email, username, profile_picture_url, created_at, last_active_at) 
        VALUES ($1, $2, $3, $4, current_timestamp, current_timestamp) 
        RETURNING id`,

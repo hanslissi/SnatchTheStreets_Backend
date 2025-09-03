@@ -31,7 +31,7 @@ export const findOrCreateUser = async (userData: CreateUserInput): Promise<numbe
     }
 
     // Otherwise reate new user
-    const createdUser = await createUser(userData);
+    const createdUser = await createUser(userData, dbClient);
 
     await dbClient.query("COMMIT");
     return createdUser;

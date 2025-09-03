@@ -29,10 +29,12 @@ export const serverError = (res: Response) => {
   });
 };
 
-export const notFound = (res: Response, resourceType: string, resourceId: number | string) => {
+export const notFound = (res: Response, resourceType: string, resourceId?: number | string) => {
   return res.status(HttpStatusCode.NotFound).json({
     error: AppErrorType.DATABASE_NOT_FOUND,
-    message: `${resourceType} not found with id: ${resourceId}`,
+    message: resourceId
+      ? `${resourceType} not found with id: ${resourceId}`
+      : `${resourceType} not found with`,
   });
 };
 

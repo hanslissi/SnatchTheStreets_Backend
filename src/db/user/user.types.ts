@@ -14,7 +14,3 @@ export type UserRecord = {
   created_at: Date;
   last_active_at: Date;
 };
-
-export type UserInsertResult = {
-  id: number;
-};

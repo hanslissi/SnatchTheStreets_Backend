@@ -60,22 +60,21 @@ export const joinExistingSnatchArena = [
     try {
       await joinSnatchArena({
         userId: loggedInUser.id,
-        snatchArenaCode: vParams.arenaCode,
+        arenaCode: vParams.arenaCode,
         color: vBody.color ?? randomHexColor(),
       });
 
       return created(res, "SnatchArenaContender");
     } catch (error) {
+      if (error instanceof AppError && error.type === AppErrorType.DATABASE_DUPLICATE) {
+        // user is already a contender in this arena => idempotency
+        return ok(res);
+      }
+
       console.error("Error on joining snatch area:", error);
 
-      if (error instanceof AppError) {
-        if (error.type === AppErrorType.DATABASE_DUPLICATE) {
-          // user is already a contender in this arena => idempotency
-          return ok(res);
-        }
-        if (error.type === AppErrorType.DATABASE_NOT_FOUND) {
-          return notFound(res, "SnatchArena", vParams.arenaCode);
-        }
+      if (error instanceof AppError && error.type === AppErrorType.DATABASE_NOT_FOUND) {
+        return notFound(res, "SnatchArena", vParams.arenaCode);
       }
 
       return serverError(res);

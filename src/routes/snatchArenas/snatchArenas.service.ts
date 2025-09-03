@@ -1,11 +1,10 @@
-import {
-  CreateSnatchArenaContenderInput,
-  CreateSnatchArenaInput,
-} from "../../db/snatchArena/snatchArena.types";
+import { CreateSnatchArenaContenderInput } from "../../db/snatchArenaContenders/snatchArenaContenders.types";
+import { CreateSnatchArenaInput } from "../../db/snatchArenas/snatchArenas.types";
 import { randomHexColor } from "../../util/colorUtils";
 import { DatabaseError } from "pg";
 import { AppError, AppErrorType } from "../../types/errors";
-import * as SnatchArenaDB from "../../db/snatchArena/snatchArena.queries";
+import { createSnatchArenaContender } from "../../db/snatchArenaContenders/snatchArenaContenders.queries";
+import * as SnatchArenaDB from "../../db/snatchArenas/snatchArenas.queries";
 import db from "../../db/db";
 
 /**
@@ -20,20 +19,13 @@ export const createSnatchArena = async (arenaData: CreateSnatchArenaInput) => {
     await dbClient.query("BEGIN");
 
     // Create snatch arena with the logged in user as the creator
-    const arenaCode = await SnatchArenaDB.createSnatchArena(
-      {
-        title: arenaData.title,
-        startedAt: arenaData.startedAt,
-        createdByUserId: arenaData.createdByUserId,
-      },
-      dbClient
-    );
+    const arenaCode = await SnatchArenaDB.createSnatchArena(arenaData, dbClient);
 
     // Add the creator as a contender to the arena
-    await SnatchArenaDB.createSnatchArenaContender(
+    await createSnatchArenaContender(
       {
         userId: arenaData.createdByUserId,
-        snatchArenaCode: arenaCode,
+        arenaCode,
         color: randomHexColor(),
       },
       dbClient
@@ -56,6 +48,7 @@ export const createSnatchArena = async (arenaData: CreateSnatchArenaInput) => {
         throw new AppError(AppErrorType.DATABASE_ERROR, "Database connection failed");
       }
     }
+    console.log(error);
 
     throw new AppError(AppErrorType.DATABASE_ERROR, `Database operation failed`);
   } finally {
@@ -65,7 +58,8 @@ export const createSnatchArena = async (arenaData: CreateSnatchArenaInput) => {
 
 export const joinSnatchArena = async (arenaContenderData: CreateSnatchArenaContenderInput) => {
   try {
-    await SnatchArenaDB.createSnatchArenaContender(arenaContenderData);
+    // Add the user as a contender to the arena
+    await createSnatchArenaContender(arenaContenderData);
   } catch (error) {
     if (error instanceof DatabaseError) {
       // PostgreSQL unique violation
