@@ -1,14 +1,12 @@
 export type SnatchPatchRecord = {
   id: number;
-  user_id: number;
-  snatch_arena_code: string;
+  contender_id: number;
   snatch_time: Date;
   patch_geometry: string;
 };
 
 export type CreateSnatchPatchInput = {
-  userId: number;
-  arenaCode: string;
+  contenderId: number;
   lineString: string;
 };
 

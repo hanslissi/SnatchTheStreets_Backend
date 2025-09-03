@@ -1,5 +1,4 @@
 import {
-  CreateSnatchArenaContenderInput,
   CreateSnatchArenaInput,
   SnatchArenaInsertResult,
   SnatchArenaRecord,
@@ -41,27 +40,6 @@ export const createSnatchArena = async (
     );
 
     return insertResult.rows[0].arena_code;
-  } finally {
-    if (!dbClient) {
-      // immediately release it if we created a new one
-      client.release();
-    }
-  }
-};
-
-export const createSnatchArenaContender = async (
-  contenderData: CreateSnatchArenaContenderInput,
-  dbClient?: PoolClient
-) => {
-  const client = dbClient ?? (await db.connect());
-  const { userId, arenaCode, color } = contenderData;
-
-  try {
-    await client.query(
-      `INSERT INTO snatch_arena_contenders (user_id, snatch_arena_code, color, joined_at)
-       VALUES ($1, $2, $3, current_timestamp)`,
-      [userId, arenaCode, color]
-    );
   } finally {
     if (!dbClient) {
       // immediately release it if we created a new one

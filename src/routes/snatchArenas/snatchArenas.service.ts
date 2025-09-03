@@ -1,11 +1,9 @@
-import {
-  CreateSnatchArenaContenderInput,
-  CreateSnatchArenaInput,
-} from "../../db/snatchArenas/snatchArenas.types";
+import { CreateSnatchArenaContenderInput } from "../../db/snatchArenaContenders/snatchArenaContenders.types";
+import { CreateSnatchArenaInput } from "../../db/snatchArenas/snatchArenas.types";
 import { randomHexColor } from "../../util/colorUtils";
 import { DatabaseError } from "pg";
 import { AppError, AppErrorType } from "../../types/errors";
-import { createTerritory } from "../../db/territories/territories.queries";
+import { createSnatchArenaContender } from "../../db/snatchArenaContenders/snatchArenaContenders.queries";
 import * as SnatchArenaDB from "../../db/snatchArenas/snatchArenas.queries";
 import db from "../../db/db";
 
@@ -24,7 +22,7 @@ export const createSnatchArena = async (arenaData: CreateSnatchArenaInput) => {
     const arenaCode = await SnatchArenaDB.createSnatchArena(arenaData, dbClient);
 
     // Add the creator as a contender to the arena
-    await SnatchArenaDB.createSnatchArenaContender(
+    await createSnatchArenaContender(
       {
         userId: arenaData.createdByUserId,
         arenaCode,
@@ -32,9 +30,6 @@ export const createSnatchArena = async (arenaData: CreateSnatchArenaInput) => {
       },
       dbClient
     );
-
-    // Create an empty territory for the contender TODO: Add psql trigger on insert on snatcharenacontender
-    await createTerritory({ userId: arenaData.createdByUserId, arenaCode }, dbClient);
 
     // Send back the created arena
     const createdArena = await SnatchArenaDB.findSnatchArenaByCode(arenaCode, dbClient);
@@ -62,18 +57,10 @@ export const createSnatchArena = async (arenaData: CreateSnatchArenaInput) => {
 };
 
 export const joinSnatchArena = async (arenaContenderData: CreateSnatchArenaContenderInput) => {
-  const dbClient = await db.connect();
-  const { userId, arenaCode } = arenaContenderData;
   try {
-    await dbClient.query("BEGIN");
     // Add the user as a contender to the arena
-    await SnatchArenaDB.createSnatchArenaContender(arenaContenderData, dbClient);
-
-    // Create an empty territory for the contender TODO: Add psql trigger on insert on snatcharenacontender
-    await createTerritory({ userId, arenaCode }, dbClient);
-    await dbClient.query("COMMIT");
+    await createSnatchArenaContender(arenaContenderData);
   } catch (error) {
-    await dbClient.query("ROLLBACK");
     if (error instanceof DatabaseError) {
       // PostgreSQL unique violation
       if (error.code === "23505") {
@@ -94,7 +81,5 @@ export const joinSnatchArena = async (arenaContenderData: CreateSnatchArenaConte
     }
 
     throw new AppError(AppErrorType.DATABASE_ERROR, `Database operation failed`);
-  } finally {
-    dbClient.release();
   }
 };

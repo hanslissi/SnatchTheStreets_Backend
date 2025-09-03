@@ -23,11 +23,7 @@ export const createNewSnatchPatch = [
     const lineString = makeLineString(vBody.points);
 
     try {
-      await createSnatchPatch({
-        userId: loggedInUser.id,
-        arenaCode: vBody.arenaCode,
-        lineString,
-      });
+      await createSnatchPatch(loggedInUser.id, vBody.arenaCode, lineString);
 
       return created(res, "SnatchPatch");
     } catch (error) {
@@ -35,7 +31,7 @@ export const createNewSnatchPatch = [
 
       if (error instanceof AppError) {
         if (error.type === AppErrorType.DATABASE_NOT_FOUND) {
-          return notFound(res, "SnatchArena", vBody.arenaCode);
+          return notFound(res, error.resourceTypeAffected ?? "Resource");
         }
       }
 

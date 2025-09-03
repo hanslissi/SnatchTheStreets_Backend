@@ -10,7 +10,7 @@ export const findSnatchPatchById = async (id: number, dbClient?: PoolClient) => 
   const client = dbClient ?? (await db.connect());
   try {
     const patchResult = await client.query<SnatchPatchRecord>(
-      `SELECT id, user_id, snatch_arena_code, snatch_time, patch_geometry
+      `SELECT id, contender_id, snatch_time, patch_geometry
        FROM snatch_patches
        WHERE id = $1`,
       [id]
@@ -29,14 +29,14 @@ export const createSnatchPatch = async (
   dbClient?: PoolClient
 ) => {
   const client = dbClient ?? (await db.connect());
-  const { userId, arenaCode, lineString } = snatchPatchData;
+  const { contenderId, lineString } = snatchPatchData;
 
   try {
     const insertResult = await client.query<CreateSnatchPatchInsertResult>(
-      `INSERT INTO snatch_patches (user_id, snatch_arena_code, patch_geometry, snatch_time)
-       VALUES ($1, $2, ST_POLYGON($3, 4326), current_timestamp)
+      `INSERT INTO snatch_patches (contender_id, patch_geometry, snatch_time)
+       VALUES ($1, ST_POLYGON($2, 4326), current_timestamp)
        RETURNING id`,
-      [userId, arenaCode, lineString]
+      [contenderId, lineString]
     );
     return insertResult.rows[0].id;
   } finally {

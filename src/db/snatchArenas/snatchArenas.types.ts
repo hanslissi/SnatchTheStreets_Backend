@@ -1,4 +1,3 @@
-// Snatch Arena
 export type SnatchArenaRecord = {
   arena_code: string;
   title: string;
@@ -16,18 +15,4 @@ export type CreateSnatchArenaInput = {
 
 export type SnatchArenaInsertResult = {
   arena_code: string;
-};
-
-// Snatch Arena Contenders
-export type SnatchArenaContenderRecord = {
-  user_id: number;
-  snatch_arena_code: string;
-  joined_at: Date;
-  left_at?: Date;
-};
-
-export type CreateSnatchArenaContenderInput = {
-  userId: number;
-  arenaCode: string;
-  color: string;
 };

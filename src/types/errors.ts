@@ -9,9 +9,14 @@ export enum AppErrorType {
 }
 
 export class AppError extends Error {
-  constructor(public type: AppErrorType, public message: string) {
+  constructor(
+    public type: AppErrorType,
+    public message: string,
+    public resourceTypeAffected?: string
+  ) {
     super(message);
     this.name = "AppError";
+    this.resourceTypeAffected = resourceTypeAffected ?? "Resource";
     Object.setPrototypeOf(this, AppError.prototype); // ensures instanceof works
   }
 }
