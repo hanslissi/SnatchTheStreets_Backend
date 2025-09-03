@@ -1,6 +1,7 @@
 import express, { Request, Response } from "express";
 import authRoutes from "./routes/auth/auth.routes";
-import snatchArenaRoutes from "./routes/snatchArenas/snatchArenas.routes";
+import snatchArenasRoutes from "./routes/snatchArenas/snatchArenas.routes";
+import snatchPatchesRoutes from "./routes/snatchPatches/snatchPatches.routes";
 import bodyParser from "body-parser";
 import cookieParser from "cookie-parser";
 
@@ -17,6 +18,8 @@ app.get("/", (req: Request, res: Response) => {
 
 app.use("/auth", authRoutes);
 
-app.use("/snatchArenas", snatchArenaRoutes);
+app.use("/snatchArenas", snatchArenasRoutes);
+
+app.use("/snatchPatches", snatchPatchesRoutes);
 
 export default app;

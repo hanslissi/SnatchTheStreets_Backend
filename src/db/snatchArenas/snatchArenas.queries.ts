@@ -3,14 +3,14 @@ import {
   CreateSnatchArenaInput,
   SnatchArenaInsertResult,
   SnatchArenaRecord,
-} from "./snatchArena.types";
+} from "./snatchArenas.types";
 import { PoolClient } from "pg";
 import db from "../db";
 
 export const findSnatchArenaByCode = async (code: string, dbClient?: PoolClient) => {
   const client = dbClient ?? (await db.connect());
   try {
-    const arenaResult = await db.query<SnatchArenaRecord>(
+    const arenaResult = await client.query<SnatchArenaRecord>(
       `SELECT arena_code, title, created_by_user_id, created_at, started_at, ended_at 
        FROM snatch_arenas 
        WHERE arena_code = $1`,
@@ -33,7 +33,7 @@ export const createSnatchArena = async (
   const { title, createdByUserId, startedAt } = arenaData;
 
   try {
-    const insertResult = await db.query<SnatchArenaInsertResult>(
+    const insertResult = await client.query<SnatchArenaInsertResult>(
       `INSERT INTO snatch_arenas (title, created_by_user_id, started_at, created_at)
        VALUES ($1, $2, $3, current_timestamp)
        RETURNING arena_code`,
@@ -54,13 +54,13 @@ export const createSnatchArenaContender = async (
   dbClient?: PoolClient
 ) => {
   const client = dbClient ?? (await db.connect());
-  const { userId, snatchArenaCode, color } = contenderData;
+  const { userId, arenaCode, color } = contenderData;
 
   try {
-    await db.query(
+    await client.query(
       `INSERT INTO snatch_arena_contenders (user_id, snatch_arena_code, color, joined_at)
        VALUES ($1, $2, $3, current_timestamp)`,
-      [userId, snatchArenaCode, color]
+      [userId, arenaCode, color]
     );
   } finally {
     if (!dbClient) {

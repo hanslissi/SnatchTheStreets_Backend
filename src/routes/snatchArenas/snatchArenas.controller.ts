@@ -60,7 +60,7 @@ export const joinExistingSnatchArena = [
     try {
       await joinSnatchArena({
         userId: loggedInUser.id,
-        snatchArenaCode: vParams.arenaCode,
+        arenaCode: vParams.arenaCode,
         color: vBody.color ?? randomHexColor(),
       });
 

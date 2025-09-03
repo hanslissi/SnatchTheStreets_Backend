@@ -1,11 +1,12 @@
 import {
   CreateSnatchArenaContenderInput,
   CreateSnatchArenaInput,
-} from "../../db/snatchArena/snatchArena.types";
+} from "../../db/snatchArenas/snatchArenas.types";
 import { randomHexColor } from "../../util/colorUtils";
 import { DatabaseError } from "pg";
 import { AppError, AppErrorType } from "../../types/errors";
-import * as SnatchArenaDB from "../../db/snatchArena/snatchArena.queries";
+import { createTerritory } from "../../db/territories/territories.queries";
+import * as SnatchArenaDB from "../../db/snatchArenas/snatchArenas.queries";
 import db from "../../db/db";
 
 /**
@@ -20,24 +21,20 @@ export const createSnatchArena = async (arenaData: CreateSnatchArenaInput) => {
     await dbClient.query("BEGIN");
 
     // Create snatch arena with the logged in user as the creator
-    const arenaCode = await SnatchArenaDB.createSnatchArena(
-      {
-        title: arenaData.title,
-        startedAt: arenaData.startedAt,
-        createdByUserId: arenaData.createdByUserId,
-      },
-      dbClient
-    );
+    const arenaCode = await SnatchArenaDB.createSnatchArena(arenaData, dbClient);
 
     // Add the creator as a contender to the arena
     await SnatchArenaDB.createSnatchArenaContender(
       {
         userId: arenaData.createdByUserId,
-        snatchArenaCode: arenaCode,
+        arenaCode,
         color: randomHexColor(),
       },
       dbClient
     );
+
+    // Create an empty territory for the contender TODO: Add psql trigger on insert on snatcharenacontender
+    await createTerritory({ userId: arenaData.createdByUserId, arenaCode }, dbClient);
 
     // Send back the created arena
     const createdArena = await SnatchArenaDB.findSnatchArenaByCode(arenaCode, dbClient);
@@ -56,6 +53,7 @@ export const createSnatchArena = async (arenaData: CreateSnatchArenaInput) => {
         throw new AppError(AppErrorType.DATABASE_ERROR, "Database connection failed");
       }
     }
+    console.log(error);
 
     throw new AppError(AppErrorType.DATABASE_ERROR, `Database operation failed`);
   } finally {
@@ -64,9 +62,18 @@ export const createSnatchArena = async (arenaData: CreateSnatchArenaInput) => {
 };
 
 export const joinSnatchArena = async (arenaContenderData: CreateSnatchArenaContenderInput) => {
+  const dbClient = await db.connect();
+  const { userId, arenaCode } = arenaContenderData;
   try {
-    await SnatchArenaDB.createSnatchArenaContender(arenaContenderData);
+    await dbClient.query("BEGIN");
+    // Add the user as a contender to the arena
+    await SnatchArenaDB.createSnatchArenaContender(arenaContenderData, dbClient);
+
+    // Create an empty territory for the contender TODO: Add psql trigger on insert on snatcharenacontender
+    await createTerritory({ userId, arenaCode }, dbClient);
+    await dbClient.query("COMMIT");
   } catch (error) {
+    await dbClient.query("ROLLBACK");
     if (error instanceof DatabaseError) {
       // PostgreSQL unique violation
       if (error.code === "23505") {
@@ -87,5 +94,7 @@ export const joinSnatchArena = async (arenaContenderData: CreateSnatchArenaConte
     }
 
     throw new AppError(AppErrorType.DATABASE_ERROR, `Database operation failed`);
+  } finally {
+    dbClient.release();
   }
 };
