@@ -48,7 +48,6 @@ export const createSnatchArena = async (arenaData: CreateSnatchArenaInput) => {
         throw new AppError(AppErrorType.DATABASE_ERROR, "Database connection failed");
       }
     }
-    console.log(error);
 
     throw new AppError(AppErrorType.DATABASE_ERROR, `Database operation failed`);
   } finally {

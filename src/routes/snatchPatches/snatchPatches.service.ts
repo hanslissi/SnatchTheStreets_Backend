@@ -4,7 +4,6 @@ import {
   updateTerritoryAddSnatchPatch,
 } from "../../db/snatchArenaContenders/snatchArenaContenders.queries";
 import { AppError, AppErrorType } from "../../types/errors";
-import { CreateSnatchPatchInput } from "../../db/snatchPatches/snatchPatches.types";
 import * as SnatchPatchDB from "../../db/snatchPatches/snatchPatches.queries";
 import { DatabaseError } from "pg";
 import db from "../../db/db";

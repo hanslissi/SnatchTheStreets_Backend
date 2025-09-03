@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import { checkAuth } from "../../middlewares/checkAuth/checkAuth";
-import { UserRecord } from "../../db/user/user.types";
+import { UserRecord } from "../../db/users/users.types";
 import { validateBody } from "../../middlewares/validateRequestSchema";
 import { CreateNewSnatchPatchBody, createNewSnatchPatchBodySchema } from "./snatchArenas.schemas";
 import { makeLineString } from "../../util/latlongUtils";

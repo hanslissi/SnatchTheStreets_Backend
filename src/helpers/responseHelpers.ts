@@ -6,8 +6,12 @@ import { appendQueryParams } from "../util/urlUtils";
 import { AppErrorType } from "../types/errors";
 import { FRONTEND_LOGIN_PATH } from "../constants/frontendPaths";
 
-export const ok = (res: Response) => {
-  return res.sendStatus(HttpStatusCode.Ok);
+export const noContent = (res: Response) => {
+  return res.sendStatus(HttpStatusCode.NoContent);
+};
+
+export const okResource = (res: Response, createdResourceData: any) => {
+  return res.status(HttpStatusCode.Ok).json({ resource: createdResourceData });
 };
 
 export const created = (res: Response, resourceName: string, createdResourceData?: any) => {

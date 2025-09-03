@@ -9,8 +9,8 @@ import {
   JoinExistingSnatchArenaParams,
   joinExistingSnatchArenaParamsSchema,
 } from "./snatchArenas.schemas";
-import { UserRecord } from "../../db/user/user.types";
-import { created, notFound, ok, serverError } from "../../helpers/responseHelpers";
+import { UserRecord } from "../../db/users/users.types";
+import { created, noContent, notFound, serverError } from "../../helpers/responseHelpers";
 import { createSnatchArena, joinSnatchArena } from "./snatchArenas.service";
 import { randomHexColor } from "../../util/colorUtils";
 import { AppError, AppErrorType } from "../../types/errors";
@@ -22,7 +22,7 @@ export const createNewSnatchArena = [
   // Validate body structure (basically a required middleware)
   validateBody(createNewSnatchArenaBodySchema),
 
-  // createSnatchArena functionality with guaranteed body and logged in user
+  // createNewSnatchArena functionality with guaranteed body and logged in user
   async (req: Request, res: Response) => {
     const loggedInUser = req.loggedInUser as UserRecord;
     const vBody = req.validatedBody as CreateNewSnatchArenaBody;
@@ -68,7 +68,7 @@ export const joinExistingSnatchArena = [
     } catch (error) {
       if (error instanceof AppError && error.type === AppErrorType.DATABASE_DUPLICATE) {
         // user is already a contender in this arena => idempotency
-        return ok(res);
+        return noContent(res);
       }
 
       console.error("Error on joining snatch area:", error);

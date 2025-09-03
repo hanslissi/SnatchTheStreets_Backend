@@ -4,7 +4,7 @@ import { config } from "../../envConfig";
 import { jwtPayloadSchema } from "../../types/payloadSchemas";
 import { validateCookies } from "../validateRequestSchema";
 import { authFailed, redirectToLogin } from "../../helpers/responseHelpers";
-import { findUserById } from "../../db/user/user.queries";
+import { findUserById } from "../../db/users/users.queries";
 import { CheckAuthCookies, checkAuthCookiesSchema } from "./checkAuth.schemas";
 import jwt from "jsonwebtoken";
 
