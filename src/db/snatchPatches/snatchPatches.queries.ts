@@ -1,8 +1,4 @@
-import {
-  CreateSnatchPatchInput,
-  CreateSnatchPatchInsertResult,
-  SnatchPatchRecord,
-} from "./snatchPatches.types";
+import { CreateSnatchPatchInput, SnatchPatchRecord } from "./snatchPatches.types";
 import { PoolClient } from "pg";
 import db from "../db";
 
@@ -32,7 +28,7 @@ export const createSnatchPatch = async (
   const { contenderId, lineString } = snatchPatchData;
 
   try {
-    const insertResult = await client.query<CreateSnatchPatchInsertResult>(
+    const insertResult = await client.query<{ id: number }>(
       `INSERT INTO snatch_patches (contender_id, patch_geometry, snatch_time)
        VALUES ($1, ST_POLYGON($2, 4326), current_timestamp)
        RETURNING id`,

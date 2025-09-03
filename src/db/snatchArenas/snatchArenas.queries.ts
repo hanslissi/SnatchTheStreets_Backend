@@ -1,8 +1,4 @@
-import {
-  CreateSnatchArenaInput,
-  SnatchArenaInsertResult,
-  SnatchArenaRecord,
-} from "./snatchArenas.types";
+import { CreateSnatchArenaInput, SnatchArenaRecord } from "./snatchArenas.types";
 import { PoolClient } from "pg";
 import db from "../db";
 
@@ -32,7 +28,7 @@ export const createSnatchArena = async (
   const { title, createdByUserId, startedAt } = arenaData;
 
   try {
-    const insertResult = await client.query<SnatchArenaInsertResult>(
+    const insertResult = await client.query<{ arena_code: string }>(
       `INSERT INTO snatch_arenas (title, created_by_user_id, started_at, created_at)
        VALUES ($1, $2, $3, current_timestamp)
        RETURNING arena_code`,

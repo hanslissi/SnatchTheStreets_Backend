@@ -12,7 +12,3 @@ export type CreateSnatchArenaInput = {
   createdByUserId: number;
   startedAt?: Date;
 };
-
-export type SnatchArenaInsertResult = {
-  arena_code: string;
-};

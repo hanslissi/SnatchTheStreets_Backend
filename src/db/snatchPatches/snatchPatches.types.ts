@@ -9,7 +9,3 @@ export type CreateSnatchPatchInput = {
   contenderId: number;
   lineString: string;
 };
-
-export type CreateSnatchPatchInsertResult = {
-  id: number;
-};
