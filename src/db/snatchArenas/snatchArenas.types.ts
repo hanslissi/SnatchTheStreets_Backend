@@ -1,5 +1,3 @@
-import { SnatchArenaContenderRecord } from "../snatchArenaContenders/snatchArenaContenders.types";
-
 export type SnatchArenaRecord = {
   arena_code: string;
   title: string;
