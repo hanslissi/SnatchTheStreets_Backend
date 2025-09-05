@@ -3,14 +3,13 @@ import { AppError, AppErrorType } from "../../types/errors";
 import { config } from "../../envConfig";
 import { jwtPayloadSchema } from "../../types/payloadSchemas";
 import { validateCookies } from "../validateRequestSchema";
-import { authFailed, redirectToLogin } from "../../helpers/responseHelpers";
+import { authFailed } from "../../helpers/responseHelpers";
 import { findUserById } from "../../db/users/users.queries";
 import { CheckAuthCookies, checkAuthCookiesSchema } from "./checkAuth.schemas";
 import jwt from "jsonwebtoken";
 
 const handleErrorCookiesValidation = (res: Response) => {
-  console.log("Yeah cookies not found...");
-  return redirectToLogin(res, { error: AppErrorType.AUTH_ERROR });
+  return authFailed(res);
 };
 
 export const checkAuth = [

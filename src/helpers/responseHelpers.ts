@@ -51,7 +51,7 @@ export const badRequest = (res: Response, issues: FieldIssues = []) => {
 };
 
 export const authFailed = (res: Response) => {
-  return redirectToLogin(res, {
+  return res.status(HttpStatusCode.Unauthorized).json({
     error: AppErrorType.AUTH_ERROR,
   });
 };
