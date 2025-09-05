@@ -9,6 +9,7 @@ import { CheckAuthCookies, checkAuthCookiesSchema } from "./checkAuth.schemas";
 import jwt from "jsonwebtoken";
 
 const handleErrorCookiesValidation = (res: Response) => {
+  console.log("Yeah cookies not found...");
   return redirectToLogin(res, { error: AppErrorType.AUTH_ERROR });
 };
 

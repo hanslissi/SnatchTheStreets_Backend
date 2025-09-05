@@ -5,6 +5,8 @@ import snatchPatchesRoutes from "./routes/snatchPatches/snatchPatches.routes";
 import usersRoutes from "./routes/users/users.routes";
 import bodyParser from "body-parser";
 import cookieParser from "cookie-parser";
+import cors from "cors";
+import { config } from "./envConfig";
 
 const app = express();
 
@@ -12,6 +14,13 @@ app.use(bodyParser.urlencoded({ extended: true }));
 app.use(bodyParser.json());
 
 app.use(cookieParser());
+
+app.use(
+  cors({
+    origin: config.FRONTEND_BASE_URL,
+    credentials: true,
+  })
+);
 
 app.get("/", (req: Request, res: Response) => {
   res.send("Server is running yup!");
