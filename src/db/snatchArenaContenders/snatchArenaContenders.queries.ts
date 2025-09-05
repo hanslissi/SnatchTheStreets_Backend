@@ -1,6 +1,7 @@
 import {
   CreateSnatchArenaContenderInput,
   FindContenderIdInput,
+  SnatchArenaContenderRecord,
   UpdateEnemiesTerritoriesInput,
 } from "./snatchArenaContenders.types";
 import { PoolClient } from "pg";
@@ -18,6 +19,25 @@ export const findContenderId = async (data: FindContenderIdInput, dbClient?: Poo
       [userId, arenaCode]
     );
     return contenderResult.rows[0] ? contenderResult.rows[0].id : null;
+  } finally {
+    if (!dbClient) {
+      // immediately release it if we created a new one
+      client.release();
+    }
+  }
+};
+
+export const findContendersByArenaCode = async (arenaCode: string, dbClient?: PoolClient) => {
+  const client = dbClient ?? (await db.connect());
+
+  try {
+    const contenderResult = await client.query<SnatchArenaContenderRecord>(
+      `SELECT id, user_id, snatch_arena_code, color, territory_geometry, joined_at, left_at
+       FROM snatch_arena_contenders
+       WHERE snatch_arena_code = $1`,
+      [arenaCode]
+    );
+    return contenderResult.rows;
   } finally {
     if (!dbClient) {
       // immediately release it if we created a new one

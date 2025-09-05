@@ -11,6 +11,13 @@ export const createNewSnatchArenaBodySchema = z.object({
 });
 export type CreateNewSnatchArenaBody = z.infer<typeof createNewSnatchArenaBodySchema>;
 
+export const getAllSnatchArenaContendersParamsSchema = z.object({
+  arenaCode: z.string().length(6),
+});
+export type GetAllSnatchArenaContendersParams = z.infer<
+  typeof getAllSnatchArenaContendersParamsSchema
+>;
+
 export const joinExistingSnatchArenaParamsSchema = z.strictObject({
   arenaCode: z.string().length(6),
 });

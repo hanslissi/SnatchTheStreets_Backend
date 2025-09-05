@@ -4,6 +4,8 @@ import { validateBody, validateParams } from "../../middlewares/validateRequestS
 import {
   CreateNewSnatchArenaBody,
   createNewSnatchArenaBodySchema,
+  GetAllSnatchArenaContendersParams,
+  getAllSnatchArenaContendersParamsSchema,
   GetSingleSnatchArenaParams,
   getSingleSnatchArenaParamsSchema,
   JoinExistingSnatchArenaBody,
@@ -19,9 +21,42 @@ import {
   okResource,
   serverError,
 } from "../../helpers/responseHelpers";
-import { createSnatchArena, getSnatchArena, joinSnatchArena } from "./snatchArenas.service";
+import {
+  createSnatchArena,
+  getSnatchArena,
+  getSnatchArenaContenders,
+  joinSnatchArena,
+} from "./snatchArenas.service";
 import { randomHexColor } from "../../util/colorUtils";
 import { AppError, AppErrorType } from "../../types/errors";
+
+export const createNewSnatchArena = [
+  // Only authenticated users can create arenas
+  ...checkAuth,
+
+  // Validate body structure (basically a required middleware)
+  validateBody(createNewSnatchArenaBodySchema),
+
+  // createNewSnatchArena functionality with guaranteed body and logged in user
+  async (req: Request, res: Response) => {
+    const loggedInUser = req.loggedInUser as UserRecord;
+    const vBody = req.validatedBody as CreateNewSnatchArenaBody;
+
+    try {
+      const createdArena = await createSnatchArena({
+        title: vBody.title,
+        startedAt: vBody.startedAt,
+        createdByUserId: loggedInUser.id,
+      });
+
+      return created(res, "SnatchArena", createdArena);
+    } catch (error) {
+      console.error("Error on snatch arena creation:", error);
+
+      return serverError(res);
+    }
+  },
+];
 
 export const getSingleSnatchArena = [
   // Only authenticated users can get arenas
@@ -51,28 +86,28 @@ export const getSingleSnatchArena = [
   },
 ];
 
-export const createNewSnatchArena = [
-  // Only authenticated users can create arenas
+export const getAllSnatchArenaContenders = [
+  // Only authenticated users can get contenders
   ...checkAuth,
 
-  // Validate body structure (basically a required middleware)
-  validateBody(createNewSnatchArenaBodySchema),
+  // Validate params structure (basically a required middleware)
+  validateParams(getAllSnatchArenaContendersParamsSchema),
 
-  // createNewSnatchArena functionality with guaranteed body and logged in user
+  // getAllSnatchArenaContenders functionality with guaranteed params and logged in user
   async (req: Request, res: Response) => {
     const loggedInUser = req.loggedInUser as UserRecord;
-    const vBody = req.validatedBody as CreateNewSnatchArenaBody;
+    const vParams = req.validatedParams as GetAllSnatchArenaContendersParams;
 
     try {
-      const createdArena = await createSnatchArena({
-        title: vBody.title,
-        startedAt: vBody.startedAt,
-        createdByUserId: loggedInUser.id,
-      });
+      const contenders = await getSnatchArenaContenders(loggedInUser, vParams.arenaCode);
 
-      return created(res, "SnatchArena", createdArena);
+      return okResource(res, contenders);
     } catch (error) {
-      console.error("Error on snatch arena creation:", error);
+      console.error("Error on finding all contenders:", error);
+
+      if (error instanceof AppError && error.type === AppErrorType.DATABASE_NOT_FOUND) {
+        return notFound(res, error.resourceTypeAffected ?? "Resource", vParams.arenaCode);
+      }
 
       return serverError(res);
     }

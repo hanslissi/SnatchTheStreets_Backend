@@ -6,6 +6,7 @@ import { AppError, AppErrorType } from "../../types/errors";
 import {
   createSnatchArenaContender,
   findContenderId,
+  findContendersByArenaCode,
 } from "../../db/snatchArenaContenders/snatchArenaContenders.queries";
 import { UserRecord } from "../../db/users/users.types";
 import * as SnatchArenaDB from "../../db/snatchArenas/snatchArenas.queries";
@@ -95,6 +96,35 @@ export const createSnatchArena = async (arenaData: CreateSnatchArenaInput) => {
     throw new AppError(AppErrorType.DATABASE_ERROR, `Database operation failed`);
   } finally {
     dbClient.release();
+  }
+};
+
+export const getSnatchArenaContenders = async (loggedInUser: UserRecord, arenaCode: string) => {
+  try {
+    // check if user is contender in arena (no permission to see otherwise)
+    const contenderId = await findContenderId({ userId: loggedInUser.id, arenaCode });
+
+    if (contenderId === null) {
+      throw new AppError(
+        AppErrorType.DATABASE_NOT_FOUND,
+        `User with id ${loggedInUser.id} is not a contender in arena with code ${arenaCode}`,
+        "Contender"
+      );
+    }
+
+    return await findContendersByArenaCode(arenaCode);
+  } catch (error) {
+    if (error instanceof AppError) {
+      throw error;
+    }
+
+    if (error instanceof DatabaseError) {
+      if (error.code === "ECONNREFUSED" || error.code === "ENOTFOUND") {
+        throw new AppError(AppErrorType.DATABASE_ERROR, "Database connection failed");
+      }
+    }
+
+    throw new AppError(AppErrorType.DATABASE_ERROR, `Database operation failed`);
   }
 };
 
