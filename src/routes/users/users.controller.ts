@@ -5,9 +5,10 @@ import { GetSingleUserParams, getSingleUserParamsSchema } from "./users.schemas"
 import { getUserById } from "./users.service";
 import { notFound, okResource, serverError } from "../../helpers/responseHelpers";
 import { AppError, AppErrorType } from "../../types/errors";
+import { UserRecord } from "../../db/users/users.types";
 
 export const getSingleUser = [
-  // Only authenticated users can create arenas
+  // Only authenticated users can get users
   ...checkAuth,
 
   // Validate params structure (basically a required middleware)
@@ -30,5 +31,18 @@ export const getSingleUser = [
 
       return serverError(res);
     }
+  },
+];
+
+export const getLoggedInUser = [
+  // Only authenticated users can get users
+  ...checkAuth,
+
+  // getLoggedInUser functionality with guaranteed logged in user
+  async (req: Request, res: Response) => {
+    const loggedInUser = req.loggedInUser as UserRecord;
+
+    // query was already done in checkAuth, no need to do it again
+    return okResource(res, loggedInUser);
   },
 ];
