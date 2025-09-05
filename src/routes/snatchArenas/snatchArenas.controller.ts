@@ -25,6 +25,7 @@ import {
   createSnatchArena,
   getSnatchArena,
   getSnatchArenaContenders,
+  getSnatchArenas,
   joinSnatchArena,
 } from "./snatchArenas.service";
 import { randomHexColor } from "../../util/colorUtils";
@@ -52,6 +53,26 @@ export const createNewSnatchArena = [
       return created(res, "SnatchArena", createdArena);
     } catch (error) {
       console.error("Error on snatch arena creation:", error);
+
+      return serverError(res);
+    }
+  },
+];
+
+export const getAllSnatchArenas = [
+  // Only authenticated users can get arenas
+  ...checkAuth,
+
+  // getAllSnatchArenas functionality with guaranteed body and logged in user
+  async (req: Request, res: Response) => {
+    const loggedInUser = req.loggedInUser as UserRecord;
+
+    try {
+      const arenas = await getSnatchArenas(loggedInUser);
+
+      return okResource(res, arenas);
+    } catch (error) {
+      console.error("Error on finding all snatch areas:", error);
 
       return serverError(res);
     }

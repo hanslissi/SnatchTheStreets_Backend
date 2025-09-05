@@ -1,7 +1,8 @@
 import { Router } from "express";
 import {
-  getSingleSnatchArena,
   createNewSnatchArena,
+  getAllSnatchArenas,
+  getSingleSnatchArena,
   getAllSnatchArenaContenders,
   joinExistingSnatchArena,
 } from "./snatchArenas.controller";
@@ -9,6 +10,8 @@ import {
 const router = Router();
 
 router.post("/", createNewSnatchArena);
+
+router.get("/", getAllSnatchArenas);
 
 router.get("/:arenaCode", getSingleSnatchArena);
 
