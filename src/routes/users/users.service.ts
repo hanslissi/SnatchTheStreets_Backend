@@ -1,10 +1,10 @@
 import { AppError, AppErrorType } from "../../types/errors";
-import * as UsersDB from "../../db/users/users.queries";
+import { findUserById } from "../../db/users/users.queries";
 import { DatabaseError } from "pg";
 
-export const findUserById = async (userId: number) => {
+export const getUserById = async (userId: number) => {
   try {
-    const user = await UsersDB.findUserById(userId);
+    const user = await findUserById(userId);
 
     if (user === null) {
       throw new AppError(

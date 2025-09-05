@@ -4,16 +4,52 @@ import { validateBody, validateParams } from "../../middlewares/validateRequestS
 import {
   CreateNewSnatchArenaBody,
   createNewSnatchArenaBodySchema,
+  GetSingleSnatchArenaParams,
+  getSingleSnatchArenaParamsSchema,
   JoinExistingSnatchArenaBody,
   joinExistingSnatchArenaBodySchema,
   JoinExistingSnatchArenaParams,
   joinExistingSnatchArenaParamsSchema,
 } from "./snatchArenas.schemas";
 import { UserRecord } from "../../db/users/users.types";
-import { created, noContent, notFound, serverError } from "../../helpers/responseHelpers";
-import { createSnatchArena, joinSnatchArena } from "./snatchArenas.service";
+import {
+  created,
+  noContent,
+  notFound,
+  okResource,
+  serverError,
+} from "../../helpers/responseHelpers";
+import { createSnatchArena, getSnatchArena, joinSnatchArena } from "./snatchArenas.service";
 import { randomHexColor } from "../../util/colorUtils";
 import { AppError, AppErrorType } from "../../types/errors";
+
+export const getSingleSnatchArena = [
+  // Only authenticated users can get arenas
+  ...checkAuth,
+
+  // Validate params structure (basically a required middleware)
+  validateParams(getSingleSnatchArenaParamsSchema),
+
+  // getSingleSnatchArena functionality with guaranteed params and logged in user
+  async (req: Request, res: Response) => {
+    const loggedInUser = req.loggedInUser as UserRecord;
+    const vParams = req.validatedParams as GetSingleSnatchArenaParams;
+
+    try {
+      const arena = await getSnatchArena(loggedInUser, vParams.arenaCode);
+
+      return okResource(res, arena);
+    } catch (error) {
+      console.error("Error on finding single arena:", error);
+
+      if (error instanceof AppError && error.type === AppErrorType.DATABASE_NOT_FOUND) {
+        return notFound(res, error.resourceTypeAffected ?? "Resource", vParams.arenaCode);
+      }
+
+      return serverError(res);
+    }
+  },
+];
 
 export const createNewSnatchArena = [
   // Only authenticated users can create arenas

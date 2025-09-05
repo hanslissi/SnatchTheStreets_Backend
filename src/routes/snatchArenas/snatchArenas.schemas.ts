@@ -1,5 +1,10 @@
 import z from "zod";
 
+export const getSingleSnatchArenaParamsSchema = z.object({
+  arenaCode: z.string().length(6),
+});
+export type GetSingleSnatchArenaParams = z.infer<typeof getSingleSnatchArenaParamsSchema>;
+
 export const createNewSnatchArenaBodySchema = z.object({
   title: z.string(),
   startedAt: z.coerce.date().optional(),

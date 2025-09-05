@@ -4,8 +4,11 @@ export type FindContenderIdInput = {
 };
 
 export type SnatchArenaContenderRecord = {
+  id: number;
   user_id: number;
   snatch_arena_code: string;
+  color: string;
+  territory_geometry: string;
   joined_at: Date;
   left_at?: Date;
 };

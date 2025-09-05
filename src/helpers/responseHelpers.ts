@@ -10,8 +10,8 @@ export const noContent = (res: Response) => {
   return res.sendStatus(HttpStatusCode.NoContent);
 };
 
-export const okResource = (res: Response, createdResourceData: any) => {
-  return res.status(HttpStatusCode.Ok).json({ resource: createdResourceData });
+export const okResource = (res: Response, resource: any) => {
+  return res.status(HttpStatusCode.Ok).json({ resource: resource });
 };
 
 export const created = (res: Response, resourceName: string, createdResourceData?: any) => {
