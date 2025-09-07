@@ -11,7 +11,11 @@ import { config } from "./envConfig";
 const app = express();
 
 app.use(bodyParser.urlencoded({ extended: true }));
-app.use(bodyParser.json());
+app.use(
+  bodyParser.json({
+    limit: "10mb",
+  })
+);
 
 app.use(cookieParser());
 

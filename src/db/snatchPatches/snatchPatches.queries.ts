@@ -43,7 +43,7 @@ export const createSnatchPatch = async (
   try {
     const insertResult = await client.query<{ id: number }>(
       `INSERT INTO snatch_patches (contender_id, patch_geometry, snatch_time)
-       VALUES ($1, ST_SetSRID(ST_GeomFromGeoJSON($2), 4326), current_timestamp)
+       VALUES ($1, ST_SetSRID(ST_BUFFER(ST_GeomFromGeoJSON($2), 0.0003), 4326), current_timestamp)
        RETURNING id`,
       [contenderId, JSON.stringify(patchGeometry)]
     );

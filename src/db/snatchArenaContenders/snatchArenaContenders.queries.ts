@@ -33,9 +33,10 @@ export const findContendersByArenaCode = async (arenaCode: string, dbClient?: Po
 
   try {
     const contenderResult = await client.query<SnatchArenaContenderRecordRaw>(
-      `SELECT id, user_id, snatch_arena_code, color, joined_at, left_at, ST_AsGeoJSON(territory_geometry) as territory_geometry
-       FROM snatch_arena_contenders
-       WHERE snatch_arena_code = $1`,
+      `SELECT c.id, c.user_id, c.snatch_arena_code, c.color, c.joined_at, c.left_at, ST_AsGeoJSON(c.territory_geometry) as territory_geometry, u.username, u.profile_picture_url
+       FROM snatch_arena_contenders as c
+       INNER JOIN users as u ON c.user_id = u.id
+       WHERE c.snatch_arena_code = $1`,
       [arenaCode]
     );
 

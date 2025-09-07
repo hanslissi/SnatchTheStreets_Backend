@@ -13,6 +13,8 @@ export type SnatchArenaContenderRecordRaw = {
   territory_geometry: string;
   joined_at: Date;
   left_at?: Date;
+  username: string;
+  profile_picture_url: string;
 };
 
 export type SnatchArenaContenderRecord = {
@@ -23,6 +25,8 @@ export type SnatchArenaContenderRecord = {
   territory_geometry: GeoJSONMultiPolygon;
   joined_at: Date;
   left_at?: Date;
+  username: string;
+  profile_picture_url: string;
 };
 
 export type CreateSnatchArenaContenderInput = {
