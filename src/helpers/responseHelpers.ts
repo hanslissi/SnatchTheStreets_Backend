@@ -6,8 +6,12 @@ import { appendQueryParams } from "../util/urlUtils";
 import { AppErrorType } from "../types/errors";
 import { FRONTEND_LOGIN_PATH } from "../constants/frontendPaths";
 
-export const ok = (res: Response) => {
-  return res.sendStatus(HttpStatusCode.Ok);
+export const noContent = (res: Response) => {
+  return res.sendStatus(HttpStatusCode.NoContent);
+};
+
+export const okResource = (res: Response, resource: any) => {
+  return res.status(HttpStatusCode.Ok).json({ resource: resource });
 };
 
 export const created = (res: Response, resourceName: string, createdResourceData?: any) => {
@@ -47,7 +51,7 @@ export const badRequest = (res: Response, issues: FieldIssues = []) => {
 };
 
 export const authFailed = (res: Response) => {
-  return redirectToLogin(res, {
+  return res.status(HttpStatusCode.Unauthorized).json({
     error: AppErrorType.AUTH_ERROR,
   });
 };

@@ -1,6 +1,8 @@
 import {
   CreateSnatchArenaContenderInput,
   FindContenderIdInput,
+  SnatchArenaContenderRecord,
+  SnatchArenaContenderRecordRaw,
   UpdateEnemiesTerritoriesInput,
 } from "./snatchArenaContenders.types";
 import { PoolClient } from "pg";
@@ -18,6 +20,35 @@ export const findContenderId = async (data: FindContenderIdInput, dbClient?: Poo
       [userId, arenaCode]
     );
     return contenderResult.rows[0] ? contenderResult.rows[0].id : null;
+  } finally {
+    if (!dbClient) {
+      // immediately release it if we created a new one
+      client.release();
+    }
+  }
+};
+
+export const findContendersByArenaCode = async (arenaCode: string, dbClient?: PoolClient) => {
+  const client = dbClient ?? (await db.connect());
+
+  try {
+    const contenderResult = await client.query<SnatchArenaContenderRecordRaw>(
+      `SELECT c.id, c.user_id, c.snatch_arena_code, c.color, c.joined_at, c.left_at, ST_AsGeoJSON(c.territory_geometry) as territory_geometry, u.username, u.profile_picture_url
+       FROM snatch_arena_contenders as c
+       INNER JOIN users as u ON c.user_id = u.id
+       WHERE c.snatch_arena_code = $1`,
+      [arenaCode]
+    );
+
+    const parsedContenderResult = contenderResult.rows.map(
+      (c) =>
+        ({
+          ...c,
+          territory_geometry: JSON.parse(c.territory_geometry),
+        } as SnatchArenaContenderRecord)
+    );
+
+    return parsedContenderResult;
   } finally {
     if (!dbClient) {
       // immediately release it if we created a new one

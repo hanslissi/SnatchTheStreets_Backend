@@ -2,7 +2,7 @@ import { google } from "googleapis";
 import { config } from "../../envConfig";
 import { Credentials } from "google-auth-library";
 import { getRobohashPictureUrl } from "../../util/urlUtils";
-import { CreateUserInput } from "../../db/user/user.types";
+import { CreateUserInput } from "../../db/users/users.types";
 import { AppError, AppErrorType } from "../../types/errors";
 
 const DEFAULT_SCOPES = ["openid", "email", "profile"];

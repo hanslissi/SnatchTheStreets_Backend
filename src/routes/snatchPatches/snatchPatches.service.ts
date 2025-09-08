@@ -4,12 +4,16 @@ import {
   updateTerritoryAddSnatchPatch,
 } from "../../db/snatchArenaContenders/snatchArenaContenders.queries";
 import { AppError, AppErrorType } from "../../types/errors";
-import { CreateSnatchPatchInput } from "../../db/snatchPatches/snatchPatches.types";
 import * as SnatchPatchDB from "../../db/snatchPatches/snatchPatches.queries";
 import { DatabaseError } from "pg";
 import db from "../../db/db";
+import { GeoJSONPolygon } from "../../types/geoSchemas";
 
-export const createSnatchPatch = async (userId: number, arenaCode: string, lineString: string) => {
+export const createSnatchPatch = async (
+  userId: number,
+  arenaCode: string,
+  patchGeometry: GeoJSONPolygon
+) => {
   const dbClient = await db.connect();
 
   try {
@@ -26,7 +30,7 @@ export const createSnatchPatch = async (userId: number, arenaCode: string, lineS
     }
 
     // create new snatchpatch for the posting contender
-    const patchId = await SnatchPatchDB.createSnatchPatch({ contenderId, lineString }, dbClient);
+    const patchId = await SnatchPatchDB.createSnatchPatch({ contenderId, patchGeometry }, dbClient);
 
     // union this new patch to the posting contender's territory
     await updateTerritoryAddSnatchPatch(patchId, dbClient);

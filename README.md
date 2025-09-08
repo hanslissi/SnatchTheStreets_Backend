@@ -8,6 +8,11 @@ NODE_ENV= #"development" | "production"
 
 ## App
 APP_PORT= #port
+BACKEND_BASE_URL= #url to backend
+UPLOADS_PATH= #file path to uploads folder (for files)
+
+## Frontend
+FRONTEND_BASE_URL= #url to frontend
 
 ## Strava
 STRAVA_CLIENT_ID= # client id

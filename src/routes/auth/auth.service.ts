@@ -1,7 +1,7 @@
 import { DatabaseError } from "pg";
-import { createUser, findUserByGoogleId, updateLastActive } from "../../db/user/user.queries";
+import { createUser, findUserByGoogleId, updateLastActive } from "../../db/users/users.queries";
 import { AppError, AppErrorType } from "../../types/errors";
-import { CreateUserInput } from "../../db/user/user.types";
+import { CreateUserInput } from "../../db/users/users.types";
 import db from "../../db/db";
 
 /**

@@ -8,8 +8,8 @@ import { GoogleExchangeTokenQuery, googleExchangeTokenQuerySchema } from "./auth
 import { config } from "../../envConfig";
 import { GaxiosError } from "gaxios";
 import { findOrCreateUser } from "./auth.service";
-import { AppError } from "../../types/errors";
-import { authFailed, redirectToLogin } from "../../helpers/responseHelpers";
+import { AppError, AppErrorType } from "../../types/errors";
+import { redirectToLogin } from "../../helpers/responseHelpers";
 import { JWTPayloadInput } from "../../types/payloadSchemas";
 import { validateQuery } from "../../middlewares/validateRequestSchema";
 import jwt from "jsonwebtoken";
@@ -19,6 +19,9 @@ export const googleLogin = (_: Request, res: Response) => {
   return res.redirect(googleAuthUrl);
 };
 
+/**
+ * Here redirecting to frontend is ok, because this will never be a fetch from the frontend
+ */
 export const googleExchangeToken = [
   // Validate query structure (basically a required middleware)
   validateQuery(googleExchangeTokenQuerySchema),
@@ -27,15 +30,15 @@ export const googleExchangeToken = [
   async (req: Request, res: Response) => {
     const vQuery = req.validatedQuery as GoogleExchangeTokenQuery;
 
-    if (vQuery.error) {
-      return redirectToLogin(res, { error: vQuery.error });
-    }
-
-    if (!vQuery.code) {
-      return authFailed(res);
-    }
-
     try {
+      if (vQuery.error) {
+        throw new AppError(AppErrorType.AUTH_ERROR, `Google sent back an error: ${vQuery.error}`);
+      }
+
+      if (!vQuery.code) {
+        throw new AppError(AppErrorType.AUTH_ERROR, `Google auth code not provided`);
+      }
+
       const { tokens } = await oauth2Client.getToken(vQuery.code);
       const userData = await extractUserFromTokens(tokens);
       const userId = await findOrCreateUser(userData);
@@ -71,7 +74,7 @@ export const googleExchangeToken = [
         }
       }
 
-      return authFailed(res);
+      return redirectToLogin(res, { error: AppErrorType.AUTH_ERROR });
     }
   },
 ];

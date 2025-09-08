@@ -20,6 +20,26 @@ export const findSnatchArenaByCode = async (code: string, dbClient?: PoolClient)
   }
 };
 
+export const findJoinedSnatchArenas = async (userId: number, dbClient?: PoolClient) => {
+  const client = dbClient ?? (await db.connect());
+
+  try {
+    const arenasResult = await client.query<SnatchArenaRecord>(
+      `SELECT a.arena_code, a.title, a.created_by_user_id, a.created_at, a.started_at, a.ended_at
+       FROM snatch_arenas as a
+       INNER JOIN snatch_arena_contenders as c ON c.snatch_arena_code = a.arena_code
+       WHERE c.user_id = $1`,
+      [userId]
+    );
+    return arenasResult.rows;
+  } finally {
+    if (!dbClient) {
+      // immediately release it if we created a new one
+      client.release();
+    }
+  }
+};
+
 export const createSnatchArena = async (
   arenaData: CreateSnatchArenaInput,
   dbClient?: PoolClient

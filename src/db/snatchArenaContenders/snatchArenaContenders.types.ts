@@ -1,13 +1,32 @@
+import { GeoJSONMultiPolygon } from "../../types/geoSchemas";
+
 export type FindContenderIdInput = {
   userId: number;
   arenaCode: string;
 };
 
-export type SnatchArenaContenderRecord = {
+export type SnatchArenaContenderRecordRaw = {
+  id: number;
   user_id: number;
   snatch_arena_code: string;
+  color: string;
+  territory_geometry: string;
   joined_at: Date;
   left_at?: Date;
+  username: string;
+  profile_picture_url: string;
+};
+
+export type SnatchArenaContenderRecord = {
+  id: number;
+  user_id: number;
+  snatch_arena_code: string;
+  color: string;
+  territory_geometry: GeoJSONMultiPolygon;
+  joined_at: Date;
+  left_at?: Date;
+  username: string;
+  profile_picture_url: string;
 };
 
 export type CreateSnatchArenaContenderInput = {

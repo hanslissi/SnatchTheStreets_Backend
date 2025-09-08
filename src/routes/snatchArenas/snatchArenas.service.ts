@@ -3,7 +3,12 @@ import { CreateSnatchArenaInput } from "../../db/snatchArenas/snatchArenas.types
 import { randomHexColor } from "../../util/colorUtils";
 import { DatabaseError } from "pg";
 import { AppError, AppErrorType } from "../../types/errors";
-import { createSnatchArenaContender } from "../../db/snatchArenaContenders/snatchArenaContenders.queries";
+import {
+  createSnatchArenaContender,
+  findContenderId,
+  findContendersByArenaCode,
+} from "../../db/snatchArenaContenders/snatchArenaContenders.queries";
+import { UserRecord } from "../../db/users/users.types";
 import * as SnatchArenaDB from "../../db/snatchArenas/snatchArenas.queries";
 import db from "../../db/db";
 
@@ -48,7 +53,6 @@ export const createSnatchArena = async (arenaData: CreateSnatchArenaInput) => {
         throw new AppError(AppErrorType.DATABASE_ERROR, "Database connection failed");
       }
     }
-    console.log(error);
 
     throw new AppError(AppErrorType.DATABASE_ERROR, `Database operation failed`);
   } finally {
@@ -56,6 +60,93 @@ export const createSnatchArena = async (arenaData: CreateSnatchArenaInput) => {
   }
 };
 
+export const getSnatchArenas = async (loggedInUser: UserRecord) => {
+  try {
+    // All snatch arenas means only the ones the user can actually see => the joined ones
+    return await SnatchArenaDB.findJoinedSnatchArenas(loggedInUser.id);
+  } catch (error) {
+    if (error instanceof DatabaseError) {
+      if (error.code === "ECONNREFUSED" || error.code === "ENOTFOUND") {
+        throw new AppError(AppErrorType.DATABASE_ERROR, "Database connection failed");
+      }
+    }
+
+    throw new AppError(AppErrorType.DATABASE_ERROR, `Database operation failed`);
+  }
+};
+
+export const getSnatchArena = async (loggedInUser: UserRecord, arenaCode: string) => {
+  try {
+    // check if user is contender in arena (no permission to see otherwise)
+    const contenderId = await findContenderId({ userId: loggedInUser.id, arenaCode });
+
+    if (contenderId === null) {
+      throw new AppError(
+        AppErrorType.DATABASE_NOT_FOUND,
+        `User with id ${loggedInUser.id} is not a contender in arena with code ${arenaCode}`,
+        "Contender"
+      );
+    }
+
+    const arena = SnatchArenaDB.findSnatchArenaByCode(arenaCode);
+
+    if (arena === null) {
+      throw new AppError(
+        AppErrorType.DATABASE_NOT_FOUND,
+        `Arena with code ${arenaCode} not found`,
+        "SnatchArena"
+      );
+    }
+
+    return arena;
+  } catch (error) {
+    if (error instanceof AppError) {
+      throw error;
+    }
+
+    if (error instanceof DatabaseError) {
+      if (error.code === "ECONNREFUSED" || error.code === "ENOTFOUND") {
+        throw new AppError(AppErrorType.DATABASE_ERROR, "Database connection failed");
+      }
+    }
+
+    throw new AppError(AppErrorType.DATABASE_ERROR, `Database operation failed`);
+  }
+};
+
+export const getSnatchArenaContenders = async (loggedInUser: UserRecord, arenaCode: string) => {
+  try {
+    // check if user is contender in arena (no permission to see otherwise)
+    const contenderId = await findContenderId({ userId: loggedInUser.id, arenaCode });
+
+    if (contenderId === null) {
+      throw new AppError(
+        AppErrorType.DATABASE_NOT_FOUND,
+        `User with id ${loggedInUser.id} is not a contender in arena with code ${arenaCode}`,
+        "Contender"
+      );
+    }
+
+    return await findContendersByArenaCode(arenaCode);
+  } catch (error) {
+    if (error instanceof AppError) {
+      throw error;
+    }
+
+    if (error instanceof DatabaseError) {
+      if (error.code === "ECONNREFUSED" || error.code === "ENOTFOUND") {
+        throw new AppError(AppErrorType.DATABASE_ERROR, "Database connection failed");
+      }
+    }
+
+    throw new AppError(AppErrorType.DATABASE_ERROR, `Database operation failed`);
+  }
+};
+
+/**
+ * Join an arana => user gets added to contenders
+ * @param arenaContenderData  userId = user that wants to join, arenaCode = arena to join, color = color of the contender
+ */
 export const joinSnatchArena = async (arenaContenderData: CreateSnatchArenaContenderInput) => {
   try {
     // Add the user as a contender to the arena

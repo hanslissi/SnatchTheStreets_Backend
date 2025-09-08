@@ -1,4 +1,4 @@
-import { CreateUserInput, UserRecord } from "./user.types";
+import { CreateUserInput, UserRecord } from "./users.types";
 import { PoolClient } from "pg";
 import db from "../db";
 
