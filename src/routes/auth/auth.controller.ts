@@ -52,7 +52,7 @@ export const googleExchangeToken = [
       res.cookie("auth_token", token, {
         httpOnly: true,
         secure: config.NODE_ENV === "production",
-        sameSite: "none",
+        sameSite: "strict",
         maxAge: 60 * 60 * 1000, // 1 hour
         path: "/",
       });
