@@ -10,7 +10,7 @@ const DEFAULT_SCOPES = ["openid", "email", "profile"];
 export const oauth2Client = new google.auth.OAuth2(
   config.GOOGLE_CLIENT_ID,
   config.GOOGLE_CLIENT_SECRET,
-  `${config.BACKEND_BASE_URL}:${config.APP_PORT}/auth/google/exchangeToken`
+  `${config.BACKEND_BASE_URL}/auth/google/exchangeToken`
 );
 
 const googleOauth2 = google.oauth2({
