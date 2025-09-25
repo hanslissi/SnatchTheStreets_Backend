@@ -2,9 +2,9 @@ module.exports = {
   apps: [
     {
       name: "sts_backend",
-      script: 'npm',
+      interpreter: 'npm',
+      interpreter_args: 'run start',
       cwd: __dirname,
-      args: 'run start',
     },
   ],
 };
