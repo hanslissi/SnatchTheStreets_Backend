@@ -4,9 +4,9 @@
   "description": "The Express backend for Snatch the Map",
   "main": "app.js",
   "scripts": {
-    "dev": "nodemon",
     "build": "tsc",
-    "start": "node build/index.js"
+    "dev": "ts-node src/scripts/db/upgradeDB.ts && nodemon",
+    "start": "node build/scripts/db/upgradeDB.js && node build/index.js"
   },
   "author": "Johannes Riedmüller",
   "license": "ISC",
