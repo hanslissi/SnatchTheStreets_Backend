@@ -1,22 +1,22 @@
 import { Router } from "express";
 import {
-  createNewSnatchArena,
-  getAllSnatchArenas,
-  getSingleSnatchArena,
-  getAllSnatchArenaContenders,
-  joinExistingSnatchArena,
+  handleCreateSnatchArena,
+  handleGetAllSnatchArenas,
+  handleGetSnatchArena,
+  handleGetSnatchArenaContenders,
+  handleJoinSnatchArena,
 } from "./snatchArenas.controller";
 
 const router = Router();
 
-router.post("/", createNewSnatchArena);
+router.post("/", handleCreateSnatchArena);
 
-router.get("/", getAllSnatchArenas);
+router.get("/", handleGetAllSnatchArenas);
 
-router.get("/:arenaCode", getSingleSnatchArena);
+router.get("/:arenaCode", handleGetSnatchArena);
 
-router.get("/:arenaCode/contenders", getAllSnatchArenaContenders);
+router.get("/:arenaCode/contenders", handleGetSnatchArenaContenders);
 
-router.put("/:arenaCode/join", joinExistingSnatchArena);
+router.put("/:arenaCode/join", handleJoinSnatchArena);
 
 export default router;

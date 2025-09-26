@@ -1,8 +1,8 @@
 import { Router } from "express";
-import { createNewSnatchPatch } from "./snatchPatches.controller";
+import { handleCreateSnatchPatch } from "./snatchPatches.controller";
 
 const router = Router();
 
-router.post("/", createNewSnatchPatch);
+router.post("/", handleCreateSnatchPatch);
 
 export default router;

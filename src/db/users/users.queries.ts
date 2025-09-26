@@ -1,8 +1,8 @@
-import { CreateUserInput, UserRecord } from "./users.types";
+import { InsertUserInput, UserRecord } from "./users.types";
 import { PoolClient } from "pg";
 import db from "../db";
 
-export const findUserByGoogleId = async (googleId: string, dbClient?: PoolClient) => {
+export const selectUserByGoogleId = async (googleId: string, dbClient?: PoolClient) => {
   const client = dbClient ?? (await db.connect());
   try {
     const userResult = await client.query<UserRecord>(
@@ -20,7 +20,7 @@ export const findUserByGoogleId = async (googleId: string, dbClient?: PoolClient
   }
 };
 
-export const findUserById = async (userId: number, dbClient?: PoolClient) => {
+export const selectUserById = async (userId: number, dbClient?: PoolClient) => {
   const client = dbClient ?? (await db.connect());
   try {
     const userResult = await client.query<UserRecord>(
@@ -38,7 +38,7 @@ export const findUserById = async (userId: number, dbClient?: PoolClient) => {
   }
 };
 
-export const createUser = async (userData: CreateUserInput, dbClient?: PoolClient) => {
+export const insertUser = async (userData: InsertUserInput, dbClient?: PoolClient) => {
   const client = dbClient ?? (await db.connect());
   const { googleId, email, name, pictureUrl } = userData;
 

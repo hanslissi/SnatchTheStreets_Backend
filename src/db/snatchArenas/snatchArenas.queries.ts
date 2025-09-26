@@ -1,8 +1,8 @@
-import { CreateSnatchArenaInput, SnatchArenaRecord } from "./snatchArenas.types";
+import { InsertSnatchArenaInput, SnatchArenaRecord } from "./snatchArenas.types";
 import { PoolClient } from "pg";
 import db from "../db";
 
-export const findSnatchArenaByCode = async (code: string, dbClient?: PoolClient) => {
+export const selectSnatchArenaByCode = async (code: string, dbClient?: PoolClient) => {
   const client = dbClient ?? (await db.connect());
   try {
     const arenaResult = await client.query<SnatchArenaRecord>(
@@ -20,7 +20,7 @@ export const findSnatchArenaByCode = async (code: string, dbClient?: PoolClient)
   }
 };
 
-export const findJoinedSnatchArenas = async (userId: number, dbClient?: PoolClient) => {
+export const selectJoinedSnatchArenas = async (userId: number, dbClient?: PoolClient) => {
   const client = dbClient ?? (await db.connect());
 
   try {
@@ -40,8 +40,8 @@ export const findJoinedSnatchArenas = async (userId: number, dbClient?: PoolClie
   }
 };
 
-export const createSnatchArena = async (
-  arenaData: CreateSnatchArenaInput,
+export const insertSnatchArena = async (
+  arenaData: InsertSnatchArenaInput,
   dbClient?: PoolClient
 ) => {
   const client = dbClient ?? (await db.connect());

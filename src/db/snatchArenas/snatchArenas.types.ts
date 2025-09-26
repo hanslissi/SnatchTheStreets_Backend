@@ -7,7 +7,7 @@ export type SnatchArenaRecord = {
   ended_at?: Date;
 };
 
-export type CreateSnatchArenaInput = {
+export type InsertSnatchArenaInput = {
   title: string;
   createdByUserId: number;
   startedAt?: Date;

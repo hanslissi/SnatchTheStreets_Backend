@@ -2,16 +2,16 @@ import { Request, Response } from "express";
 import { checkAuth } from "../../middlewares/checkAuth/checkAuth";
 import { validateBody, validateParams } from "../../middlewares/validateRequestSchema";
 import {
-  CreateNewSnatchArenaBody,
-  createNewSnatchArenaBodySchema,
+  CreateSnatchArenaBody,
+  createSnatchArenaBodySchema,
   GetAllSnatchArenaContendersParams,
   getAllSnatchArenaContendersParamsSchema,
-  GetSingleSnatchArenaParams,
-  getSingleSnatchArenaParamsSchema,
-  JoinExistingSnatchArenaBody,
-  joinExistingSnatchArenaBodySchema,
-  JoinExistingSnatchArenaParams,
-  joinExistingSnatchArenaParamsSchema,
+  GetSnatchArenaParams,
+  getSnatchArenaParamsSchema,
+  JoinSnatchArenaBody,
+  joinSnatchArenaBodySchema,
+  JoinSnatchArenaParams,
+  joinSnatchArenaParamsSchema,
 } from "./snatchArenas.schemas";
 import { UserRecord } from "../../db/users/users.types";
 import {
@@ -24,24 +24,24 @@ import {
 import {
   createSnatchArena,
   getSnatchArena,
-  getSnatchArenaContenders,
-  getSnatchArenas,
+  getAllSnatchArenas,
   joinSnatchArena,
+  getSnatchArenaContenders,
 } from "./snatchArenas.service";
 import { randomHexColor } from "../../util/colorUtils";
 import { AppError, AppErrorType } from "../../types/errors";
 
-export const createNewSnatchArena = [
+export const handleCreateSnatchArena = [
   // Only authenticated users can create arenas
   ...checkAuth,
 
   // Validate body structure (basically a required middleware)
-  validateBody(createNewSnatchArenaBodySchema),
+  validateBody(createSnatchArenaBodySchema),
 
-  // createNewSnatchArena functionality with guaranteed body and logged in user
+  // handleCreateSnatchArena functionality with guaranteed body and logged in user
   async (req: Request, res: Response) => {
     const loggedInUser = req.loggedInUser as UserRecord;
-    const vBody = req.validatedBody as CreateNewSnatchArenaBody;
+    const vBody = req.validatedBody as CreateSnatchArenaBody;
 
     try {
       const createdArena = await createSnatchArena({
@@ -59,16 +59,16 @@ export const createNewSnatchArena = [
   },
 ];
 
-export const getAllSnatchArenas = [
+export const handleGetAllSnatchArenas = [
   // Only authenticated users can get arenas
   ...checkAuth,
 
-  // getAllSnatchArenas functionality with guaranteed body and logged in user
+  // handleGetAllSnatchArenas functionality with guaranteed body and logged in user
   async (req: Request, res: Response) => {
     const loggedInUser = req.loggedInUser as UserRecord;
 
     try {
-      const arenas = await getSnatchArenas(loggedInUser);
+      const arenas = await getAllSnatchArenas(loggedInUser);
 
       return okResource(res, arenas);
     } catch (error) {
@@ -79,17 +79,17 @@ export const getAllSnatchArenas = [
   },
 ];
 
-export const getSingleSnatchArena = [
+export const handleGetSnatchArena = [
   // Only authenticated users can get arenas
   ...checkAuth,
 
   // Validate params structure (basically a required middleware)
-  validateParams(getSingleSnatchArenaParamsSchema),
+  validateParams(getSnatchArenaParamsSchema),
 
-  // getSingleSnatchArena functionality with guaranteed params and logged in user
+  // handleGetSnatchArena functionality with guaranteed params and logged in user
   async (req: Request, res: Response) => {
     const loggedInUser = req.loggedInUser as UserRecord;
-    const vParams = req.validatedParams as GetSingleSnatchArenaParams;
+    const vParams = req.validatedParams as GetSnatchArenaParams;
 
     try {
       const arena = await getSnatchArena(loggedInUser, vParams.arenaCode);
@@ -107,7 +107,7 @@ export const getSingleSnatchArena = [
   },
 ];
 
-export const getAllSnatchArenaContenders = [
+export const handleGetSnatchArenaContenders = [
   // Only authenticated users can get contenders
   ...checkAuth,
 
@@ -135,19 +135,19 @@ export const getAllSnatchArenaContenders = [
   },
 ];
 
-export const joinExistingSnatchArena = [
+export const handleJoinSnatchArena = [
   // Only authenticated users can join arenas
   ...checkAuth,
 
   // Validate params, body structure (basically a required middleware)
-  validateParams(joinExistingSnatchArenaParamsSchema),
-  validateBody(joinExistingSnatchArenaBodySchema),
+  validateParams(joinSnatchArenaParamsSchema),
+  validateBody(joinSnatchArenaBodySchema),
 
-  // joinExistingSnatchArena functionality with guaranteed params, body and logged in user
+  // handleJoinSnatchArena functionality with guaranteed params, body and logged in user
   async (req: Request, res: Response) => {
     const loggedInUser = req.loggedInUser as UserRecord;
-    const vParams = req.validatedParams as JoinExistingSnatchArenaParams;
-    const vBody = req.validatedBody as JoinExistingSnatchArenaBody;
+    const vParams = req.validatedParams as JoinSnatchArenaParams;
+    const vBody = req.validatedBody as JoinSnatchArenaBody;
 
     try {
       await joinSnatchArena({

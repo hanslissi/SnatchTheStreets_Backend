@@ -1,4 +1,4 @@
-export type CreateUserInput = {
+export type InsertUserInput = {
   googleId: string;
   email: string;
   name: string;
