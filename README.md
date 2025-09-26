@@ -1,5 +1,42 @@
 # SnatchTheStreets Backend
 
+## Project Structure
+```sh
+## Project Structure directories
+.
+├── @types
+├── src
+│ ├── /constants
+│ ├── /db                       # db queries
+│ │ ├── /{ENTITY}
+│ │ │ ├── {ENTITY}.queries.ts   # db query functions for that entity
+│ │ └─└── {ENTITY}.types.ts     # type definitions for query in-/output
+│ ├── /helpers
+│ ├── /integrations             # 3rd party integrations like Google
+│ │ └── /{INTEGRATION}          
+│ ├── /middlewares
+│ ├── /routes
+│ │ ├── /{ROUTE}
+│ │ │ ├── {ROUTE}.controller.ts # handler with middlewares and calling BL
+│ │ │ ├── {ROUTE}.routes.ts     # express path definitions
+│ │ │ ├── {ROUTE}.schemas.ts    # schema definitions for route payloads
+│ │ └─└── {ROUTE}.service.ts    # business logic
+│ ├── /scripts                  # standalone scripts
+│ ├── /types                    # global types and schemas
+│ ├── /util
+│ ├── envConfig.ts              # env config schema validation
+│ ├── index.ts
+│ └── server.ts
+├── .env                        # environmental vars
+├── .nvmrc                      # used node version
+├── README.md
+├── ecosystem.config.js         # pm2 config
+├── nodemon.json                # nodemon config
+├── package-lock.json
+├── package.json
+└── tsconfig.json
+```
+
 ## Required Environmental Variables
 
 ```sh
