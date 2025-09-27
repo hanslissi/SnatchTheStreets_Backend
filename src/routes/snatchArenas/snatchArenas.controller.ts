@@ -150,13 +150,13 @@ export const handleJoinSnatchArena = [
     const vBody = req.validatedBody as JoinSnatchArenaBody;
 
     try {
-      await joinSnatchArena({
+      const createdContender = await joinSnatchArena({
         userId: loggedInUser.id,
         arenaCode: vParams.arenaCode,
         color: vBody.color ?? randomHexColor(),
       });
 
-      return created(res, "SnatchArenaContender");
+      return created(res, "SnatchArenaContender", createdContender);
     } catch (error) {
       if (error instanceof AppError && error.type === AppErrorType.DATABASE_DUPLICATE) {
         // user is already a contender in this arena => idempotency

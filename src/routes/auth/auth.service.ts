@@ -10,7 +10,7 @@ import db from "../../db/db";
  * @returns the internal user id of the user (new id if created, existing one if exists)
  * @throws {AppError} if database operations fail
  */
-export const getOrCreateUser = async (userData: InsertUserInput): Promise<number> => {
+export const getOrCreateUser = async (userData: InsertUserInput) => {
   const dbClient = await db.connect();
   try {
     await dbClient.query("BEGIN");
@@ -27,14 +27,14 @@ export const getOrCreateUser = async (userData: InsertUserInput): Promise<number
       }
 
       await dbClient.query("COMMIT");
-      return user.id;
+      return user;
     }
 
     // Otherwise create new user
-    const createdUserId = await insertUser(userData, dbClient);
+    const createdUser = await insertUser(userData, dbClient);
 
     await dbClient.query("COMMIT");
-    return createdUserId;
+    return createdUser;
   } catch (error) {
     await dbClient.query("ROLLBACK");
     if (error instanceof DatabaseError) {

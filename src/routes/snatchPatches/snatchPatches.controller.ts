@@ -3,7 +3,7 @@ import { checkAuth } from "../../middlewares/checkAuth/checkAuth";
 import { UserRecord } from "../../db/users/users.types";
 import { validateBody } from "../../middlewares/validateRequestSchema";
 import { CreateNewSnatchPatchBody, handleCreateSnatchPatchBodySchema } from "./snatchPatches.schemas";
-import { insertSnatchPatch } from "./snatchPatches.service";
+import { createSnatchPatch } from "./snatchPatches.service";
 import { created, notFound, serverError } from "../../helpers/responseHelpers";
 import { AppError, AppErrorType } from "../../types/errors";
 
@@ -20,7 +20,7 @@ export const handleCreateSnatchPatch = [
     const vBody = req.validatedBody as CreateNewSnatchPatchBody;
 
     try {
-      await insertSnatchPatch(loggedInUser.id, vBody.arenaCode, vBody.patchGeometry);
+      await createSnatchPatch(loggedInUser.id, vBody.arenaCode, vBody.patchGeometry);
 
       return created(res, "SnatchPatch");
     } catch (error) {

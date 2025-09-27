@@ -28,20 +28,17 @@ export const createSnatchArena = async (arenaData: InsertSnatchArenaInput) => {
     await dbClient.query("BEGIN");
 
     // Create snatch arena with the logged in user as the creator
-    const arenaCode = await insertSnatchArena(arenaData, dbClient);
+    const createdArena = await insertSnatchArena(arenaData, dbClient);
 
     // Add the creator as a contender to the arena
     await insertSnatchArenaContender(
       {
         userId: arenaData.createdByUserId,
-        arenaCode,
+        arenaCode: createdArena.arena_code,
         color: randomHexColor(),
       },
       dbClient
     );
-
-    // Send back the created arena
-    const createdArena = await selectSnatchArenaByCode(arenaCode, dbClient);
 
     await dbClient.query("COMMIT");
     return createdArena;
@@ -157,7 +154,7 @@ export const getSnatchArenaContenders = async (
 export const joinSnatchArena = async (arenaContenderData: InsertSnatchArenaContenderInput) => {
   try {
     // Add the user as a contender to the arena
-    await insertSnatchArenaContender(arenaContenderData);
+    return await insertSnatchArenaContender(arenaContenderData);
   } catch (error) {
     if (error instanceof DatabaseError) {
       // PostgreSQL unique violation

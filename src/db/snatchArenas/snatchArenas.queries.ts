@@ -48,14 +48,14 @@ export const insertSnatchArena = async (
   const { title, createdByUserId, startedAt } = arenaData;
 
   try {
-    const insertResult = await client.query<{ arena_code: string }>(
+    const insertResult = await client.query<SnatchArenaRecord>(
       `INSERT INTO snatch_arenas (title, created_by_user_id, started_at, created_at)
        VALUES ($1, $2, $3, current_timestamp)
-       RETURNING arena_code`,
+       RETURNING *`,
       [title, createdByUserId, startedAt]
     );
 
-    return insertResult.rows[0].arena_code;
+    return insertResult.rows[0];
   } finally {
     if (!dbClient) {
       // immediately release it if we created a new one

@@ -41,10 +41,10 @@ export const handleGoogleExchangeToken = [
 
       const { tokens } = await oauth2Client.getToken(vQuery.code);
       const userData = await extractUserFromTokens(tokens);
-      const userId = await getOrCreateUser(userData);
+      const user = await getOrCreateUser(userData);
 
       const jwtPayload: JWTPayloadInput = {
-        userId: userId,
+        userId: user.id,
       };
 
       const token = jwt.sign(jwtPayload, config.JWT_SECRET, { expiresIn: "1h" });
