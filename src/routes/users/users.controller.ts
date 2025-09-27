@@ -26,7 +26,7 @@ export const handleGetUser = [
       console.error("Error on finding single user:", error);
 
       if (error instanceof AppError && error.type === AppErrorType.DATABASE_NOT_FOUND) {
-        return notFound(res, error.resourceTypeAffected ?? "Resource", vParams.userId);
+        return notFound(res, error.resourceTypeAffected, vParams.userId);
       }
 
       return serverError(res);

@@ -99,7 +99,7 @@ export const handleGetSnatchArena = [
       console.error("Error on finding single arena:", error);
 
       if (error instanceof AppError && error.type === AppErrorType.DATABASE_NOT_FOUND) {
-        return notFound(res, error.resourceTypeAffected ?? "Resource", vParams.arenaCode);
+        return notFound(res, error.resourceTypeAffected, vParams.arenaCode);
       }
 
       return serverError(res);
@@ -127,7 +127,7 @@ export const handleGetSnatchArenaContenders = [
       console.error("Error on finding all contenders:", error);
 
       if (error instanceof AppError && error.type === AppErrorType.DATABASE_NOT_FOUND) {
-        return notFound(res, error.resourceTypeAffected ?? "Resource", vParams.arenaCode);
+        return notFound(res, error.resourceTypeAffected, vParams.arenaCode);
       }
 
       return serverError(res);

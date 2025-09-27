@@ -28,7 +28,7 @@ export const handleCreateSnatchPatch = [
 
       if (error instanceof AppError) {
         if (error.type === AppErrorType.DATABASE_NOT_FOUND) {
-          return notFound(res, error.resourceTypeAffected ?? "Resource");
+          return notFound(res, error.resourceTypeAffected);
         }
       }
 

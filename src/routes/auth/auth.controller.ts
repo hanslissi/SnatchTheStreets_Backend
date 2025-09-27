@@ -58,17 +58,15 @@ export const handleGoogleExchangeToken = [
       });
 
       return redirectToLogin(res, { success: true });
-    } catch (err) {
-      console.error("Error on google auth token exchange/user login and creation:", err);
+    } catch (error) {
+      console.error("Error on google auth token exchange/user login and creation:", error);
 
-      if (err instanceof AppError) {
-        return redirectToLogin(res, { error: err.type });
+      if (error instanceof AppError) {
+        return redirectToLogin(res, { error: error.type });
       }
 
-      if (err instanceof GaxiosError && err.response?.data) {
-        const { error } = err.response.data;
-
-        if (error === "invalid_grant") {
+      if (error instanceof GaxiosError && error.response?.data) {
+        if (error.response.data.error === "invalid_grant") {
           // code was invalid, restart oauth process
           return handleGoogleLoginRedirect(req, res);
         }

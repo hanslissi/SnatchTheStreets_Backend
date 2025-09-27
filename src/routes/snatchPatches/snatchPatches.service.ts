@@ -3,12 +3,20 @@ import {
   updateEnemiesTerritories,
   updateTerritoryAddSnatchPatch,
 } from "../../db/snatchArenaContenders/snatchArenaContenders.queries";
-import { AppError, AppErrorType } from "../../types/errors";
-import { insertSnatchPatch, selectSnatchPatchById } from "../../db/snatchPatches/snatchPatches.queries";
-import { DatabaseError } from "pg";
+import { AppError, AppErrorType, mapDBError, ResourceType, unexpectedError } from "../../types/errors";
+import { insertSnatchPatch } from "../../db/snatchPatches/snatchPatches.queries";
 import { GeoJSONPolygon } from "../../types/geoSchemas";
 import db from "../../db/db";
 
+/**
+ * Create a snatch patch and add it to the territory of the user, then update the other contenders territories
+ * @param userId
+ * @param arenaCode
+ * @param patchGeometry
+ * @returns the newly created snatch patch resource
+ * @throws {AppError} db errors
+ * DATABASE_NOT_FOUND:CONTENDER: if the user is not a contender. (also if arena doesnt exist)
+ */
 export const createSnatchPatch = async (
   userId: number,
   arenaCode: string,
@@ -25,7 +33,7 @@ export const createSnatchPatch = async (
       throw new AppError(
         AppErrorType.DATABASE_NOT_FOUND,
         `User with id ${userId} is not a contender in arena with code ${arenaCode}`,
-        "SnatchArenaContenders"
+        ResourceType.CONTENDER
       );
     }
 
@@ -42,44 +50,12 @@ export const createSnatchPatch = async (
     return createdPatch;
   } catch (error) {
     await dbClient.query("ROLLBACK");
+    if (error instanceof AppError) throw error;
 
-    if (error instanceof AppError) {
-      throw error;
-    }
+    const dbAppError = mapDBError(error);
+    if (dbAppError) throw dbAppError;
 
-    if (error instanceof DatabaseError) {
-      // Custom db error arenaCode invalid
-      if (error.code === "S4002") {
-        throw new AppError(
-          AppErrorType.DATABASE_NOT_FOUND,
-          `Referenced resource doesn't exist: ${error.detail}`,
-          "SnatchArena"
-        );
-      }
-
-      // Custom db error contender not in arena
-      if (error.code === "S4003") {
-        throw new AppError(
-          AppErrorType.DATABASE_NOT_FOUND,
-          `Referenced resource doesn't exist: ${error.detail}`,
-          "Contender"
-        );
-      }
-
-      // PostgreSQL foreign key violation
-      if (error.code === "23503") {
-        throw new AppError(
-          AppErrorType.DATABASE_NOT_FOUND,
-          `Referenced resource doesn't exist: ${error.detail}`
-        );
-      }
-
-      if (error.code === "ECONNREFUSED" || error.code === "ENOTFOUND") {
-        throw new AppError(AppErrorType.DATABASE_ERROR, "Database connection failed");
-      }
-    }
-
-    throw new AppError(AppErrorType.DATABASE_ERROR, `Database operation failed`);
+    throw unexpectedError();
   } finally {
     dbClient.release();
   }

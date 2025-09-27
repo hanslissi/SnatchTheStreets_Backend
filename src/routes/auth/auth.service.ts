@@ -1,6 +1,5 @@
-import { DatabaseError } from "pg";
 import { insertUser, selectUserByGoogleId, updateLastActive } from "../../db/users/users.queries";
-import { AppError, AppErrorType } from "../../types/errors";
+import { mapDBError, unexpectedError } from "../../types/errors";
 import { InsertUserInput } from "../../db/users/users.types";
 import db from "../../db/db";
 
@@ -37,18 +36,11 @@ export const getOrCreateUser = async (userData: InsertUserInput) => {
     return createdUser;
   } catch (error) {
     await dbClient.query("ROLLBACK");
-    if (error instanceof DatabaseError) {
-      // PostgreSQL unique violation
-      if (error.code === "23505") {
-        throw new AppError(AppErrorType.DATABASE_ERROR, `Duplicate user data: ${error.detail}`);
-      }
 
-      if (error.code === "ECONNREFUSED" || error.code === "ENOTFOUND") {
-        throw new AppError(AppErrorType.DATABASE_ERROR, "Database connection failed");
-      }
-    }
+    const dbAppError = mapDBError(error);
+    if (dbAppError) throw dbAppError;
 
-    throw new AppError(AppErrorType.DATABASE_ERROR, `Database operation failed`);
+    throw unexpectedError();
   } finally {
     dbClient.release();
   }
