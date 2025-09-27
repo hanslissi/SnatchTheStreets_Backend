@@ -1,6 +1,6 @@
 import {
-  CreateSnatchArenaContenderInput,
-  FindContenderIdInput,
+  InsertSnatchArenaContenderInput,
+  SelectContenderIdInput,
   SnatchArenaContenderRecord,
   SnatchArenaContenderRecordRaw,
   UpdateEnemiesTerritoriesInput,
@@ -8,7 +8,7 @@ import {
 import { PoolClient } from "pg";
 import db from "../db";
 
-export const findContenderId = async (data: FindContenderIdInput, dbClient?: PoolClient) => {
+export const selectContenderId = async (data: SelectContenderIdInput, dbClient?: PoolClient) => {
   const client = dbClient ?? (await db.connect());
   const { userId, arenaCode } = data;
 
@@ -28,7 +28,7 @@ export const findContenderId = async (data: FindContenderIdInput, dbClient?: Poo
   }
 };
 
-export const findContendersByArenaCode = async (arenaCode: string, dbClient?: PoolClient) => {
+export const selectContendersByArenaCode = async (arenaCode: string, dbClient?: PoolClient) => {
   const client = dbClient ?? (await db.connect());
 
   try {
@@ -57,8 +57,8 @@ export const findContendersByArenaCode = async (arenaCode: string, dbClient?: Po
   }
 };
 
-export const createSnatchArenaContender = async (
-  contenderData: CreateSnatchArenaContenderInput,
+export const insertSnatchArenaContender = async (
+  contenderData: InsertSnatchArenaContenderInput,
   dbClient?: PoolClient
 ) => {
   const client = dbClient ?? (await db.connect());

@@ -4,7 +4,7 @@ import { config } from "../../envConfig";
 import { jwtPayloadSchema } from "../../types/payloadSchemas";
 import { validateCookies } from "../validateRequestSchema";
 import { authFailed } from "../../helpers/responseHelpers";
-import { findUserById } from "../../db/users/users.queries";
+import { selectUserById } from "../../db/users/users.queries";
 import { CheckAuthCookies, checkAuthCookiesSchema } from "./checkAuth.schemas";
 import jwt from "jsonwebtoken";
 
@@ -21,7 +21,7 @@ export const checkAuth = [
     const vCookies = req.validatedCookies as CheckAuthCookies;
     try {
       const decoded = jwtPayloadSchema.parse(jwt.verify(vCookies.auth_token, config.JWT_SECRET));
-      const userData = await findUserById(decoded.userId);
+      const userData = await selectUserById(decoded.userId);
 
       if (!userData) {
         throw new AppError(AppErrorType.NOT_FOUND, `couldn't find user with id: ${decoded.userId}`);

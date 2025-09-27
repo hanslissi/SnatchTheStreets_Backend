@@ -1,6 +1,6 @@
 import z from "zod";
 
-export const getSingleUserParamsSchema = z.object({
+export const getUserParamsSchema = z.object({
   userId: z.coerce.number().int(),
 });
-export type GetSingleUserParams = z.infer<typeof getSingleUserParamsSchema>;
+export type GetUserParams = z.infer<typeof getUserParamsSchema>;

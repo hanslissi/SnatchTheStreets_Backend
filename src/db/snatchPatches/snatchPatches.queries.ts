@@ -6,7 +6,7 @@ import {
 import { PoolClient } from "pg";
 import db from "../db";
 
-export const findSnatchPatchById = async (id: number, dbClient?: PoolClient) => {
+export const selectSnatchPatchById = async (id: number, dbClient?: PoolClient) => {
   const client = dbClient ?? (await db.connect());
   try {
     const patchResult = await client.query<SnatchPatchRecordRaw>(
@@ -33,7 +33,7 @@ export const findSnatchPatchById = async (id: number, dbClient?: PoolClient) => 
   }
 };
 
-export const createSnatchPatch = async (
+export const insertSnatchPatch = async (
   snatchPatchData: CreateSnatchPatchInput,
   dbClient?: PoolClient
 ) => {

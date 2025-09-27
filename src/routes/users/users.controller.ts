@@ -1,22 +1,22 @@
 import { Request, Response } from "express";
 import { checkAuth } from "../../middlewares/checkAuth/checkAuth";
 import { validateParams } from "../../middlewares/validateRequestSchema";
-import { GetSingleUserParams, getSingleUserParamsSchema } from "./users.schemas";
+import { GetUserParams, getUserParamsSchema } from "./users.schemas";
 import { getUserById } from "./users.service";
 import { notFound, okResource, serverError } from "../../helpers/responseHelpers";
 import { AppError, AppErrorType } from "../../types/errors";
 import { UserRecord } from "../../db/users/users.types";
 
-export const getSingleUser = [
+export const handleGetUser = [
   // Only authenticated users can get users
   ...checkAuth,
 
   // Validate params structure (basically a required middleware)
-  validateParams(getSingleUserParamsSchema),
+  validateParams(getUserParamsSchema),
 
-  // getSingleUser functionality with guaranteed params and logged in user
+  // handleGetUser functionality with guaranteed params and logged in user
   async (req: Request, res: Response) => {
-    const vParams = req.validatedParams as GetSingleUserParams;
+    const vParams = req.validatedParams as GetUserParams;
 
     try {
       const user = await getUserById(vParams.userId);
@@ -34,11 +34,11 @@ export const getSingleUser = [
   },
 ];
 
-export const getLoggedInUser = [
+export const handleGetLoggedInUser = [
   // Only authenticated users can get users
   ...checkAuth,
 
-  // getLoggedInUser functionality with guaranteed logged in user
+  // handleGetLoggedInUser functionality with guaranteed logged in user
   async (req: Request, res: Response) => {
     const loggedInUser = req.loggedInUser as UserRecord;
 

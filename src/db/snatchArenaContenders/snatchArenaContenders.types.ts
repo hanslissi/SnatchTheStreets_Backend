@@ -1,6 +1,6 @@
 import { GeoJSONMultiPolygon } from "../../types/geoSchemas";
 
-export type FindContenderIdInput = {
+export type SelectContenderIdInput = {
   userId: number;
   arenaCode: string;
 };
@@ -29,7 +29,7 @@ export type SnatchArenaContenderRecord = {
   profile_picture_url: string;
 };
 
-export type CreateSnatchArenaContenderInput = {
+export type InsertSnatchArenaContenderInput = {
   userId: number;
   arenaCode: string;
   color: string;

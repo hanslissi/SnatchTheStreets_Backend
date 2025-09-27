@@ -1,7 +1,7 @@
 import { DatabaseError } from "pg";
-import { createUser, findUserByGoogleId, updateLastActive } from "../../db/users/users.queries";
+import { insertUser, selectUserByGoogleId, updateLastActive } from "../../db/users/users.queries";
 import { AppError, AppErrorType } from "../../types/errors";
-import { CreateUserInput } from "../../db/users/users.types";
+import { InsertUserInput } from "../../db/users/users.types";
 import db from "../../db/db";
 
 /**
@@ -10,13 +10,13 @@ import db from "../../db/db";
  * @returns the internal user id of the user (new id if created, existing one if exists)
  * @throws {AppError} if database operations fail
  */
-export const findOrCreateUser = async (userData: CreateUserInput): Promise<number> => {
+export const getOrCreateUser = async (userData: InsertUserInput): Promise<number> => {
   const dbClient = await db.connect();
   try {
     await dbClient.query("BEGIN");
 
     // Try to find existing user
-    const user = await findUserByGoogleId(userData.googleId, dbClient);
+    const user = await selectUserByGoogleId(userData.googleId, dbClient);
 
     if (user !== null) {
       try {
@@ -30,11 +30,11 @@ export const findOrCreateUser = async (userData: CreateUserInput): Promise<numbe
       return user.id;
     }
 
-    // Otherwise reate new user
-    const createdUser = await createUser(userData, dbClient);
+    // Otherwise create new user
+    const createdUserId = await insertUser(userData, dbClient);
 
     await dbClient.query("COMMIT");
-    return createdUser;
+    return createdUserId;
   } catch (error) {
     await dbClient.query("ROLLBACK");
     if (error instanceof DatabaseError) {
