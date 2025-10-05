@@ -40,7 +40,7 @@ export const getOrCreateUser = async (userData: InsertUserInput) => {
     const dbAppError = mapDBError(error);
     if (dbAppError) throw dbAppError;
 
-    throw unexpectedError();
+    throw unexpectedError(error);
   } finally {
     dbClient.release();
   }

@@ -22,6 +22,7 @@ export const getUserById = async (userId: number) => {
       throw new AppError(
         AppErrorType.DATABASE_NOT_FOUND,
         `User with id ${userId} not found`,
+        null,
         ResourceType.USER
       );
     }
@@ -33,6 +34,6 @@ export const getUserById = async (userId: number) => {
     const dbAppError = mapDBError(error);
     if (dbAppError) throw dbAppError;
 
-    throw unexpectedError();
+    throw unexpectedError(error);
   }
 };

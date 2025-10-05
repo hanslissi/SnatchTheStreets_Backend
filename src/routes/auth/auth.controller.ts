@@ -32,11 +32,11 @@ export const handleGoogleExchangeToken = [
 
     try {
       if (vQuery.error) {
-        throw new AppError(AppErrorType.AUTH_ERROR, `Google sent back an error: ${vQuery.error}`);
+        throw new AppError(AppErrorType.AUTH_ERROR, `Google sent back an error: ${vQuery.error}`, null);
       }
 
       if (!vQuery.code) {
-        throw new AppError(AppErrorType.AUTH_ERROR, `Google auth code not provided`);
+        throw new AppError(AppErrorType.AUTH_ERROR, `Google auth code not provided`, null);
       }
 
       const { tokens } = await oauth2Client.getToken(vQuery.code);

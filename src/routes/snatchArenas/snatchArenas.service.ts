@@ -1,7 +1,13 @@
 import { InsertSnatchArenaContenderInput } from "../../db/snatchArenaContenders/snatchArenaContenders.types";
 import { InsertSnatchArenaInput } from "../../db/snatchArenas/snatchArenas.types";
 import { randomHexColor } from "../../util/colorUtils";
-import { AppError, AppErrorType, mapDBError, ResourceType, unexpectedError } from "../../types/errors";
+import {
+  AppError,
+  AppErrorType,
+  mapDBError,
+  ResourceType,
+  unexpectedError,
+} from "../../types/errors";
 import {
   insertSnatchArenaContender,
   selectContenderId,
@@ -47,7 +53,7 @@ export const createSnatchArena = async (arenaData: InsertSnatchArenaInput) => {
     const dbAppError = mapDBError(error);
     if (dbAppError) throw dbAppError;
 
-    throw unexpectedError();
+    throw unexpectedError(error);
   } finally {
     dbClient.release();
   }
@@ -66,7 +72,7 @@ export const getAllSnatchArenas = async (loggedInUser: UserRecord) => {
     const dbAppError = mapDBError(error);
     if (dbAppError) throw dbAppError;
 
-    throw unexpectedError();
+    throw unexpectedError(error);
   }
 };
 
@@ -88,6 +94,7 @@ export const getSnatchArena = async (loggedInUser: UserRecord, arenaCode: string
       throw new AppError(
         AppErrorType.DATABASE_NOT_FOUND,
         `User with id ${loggedInUser.id} is not a contender in arena with code ${arenaCode}`,
+        null,
         ResourceType.CONTENDER
       );
     }
@@ -98,6 +105,7 @@ export const getSnatchArena = async (loggedInUser: UserRecord, arenaCode: string
       throw new AppError(
         AppErrorType.DATABASE_NOT_FOUND,
         `Arena with code ${arenaCode} not found`,
+        null,
         ResourceType.ARENA
       );
     }
@@ -109,7 +117,7 @@ export const getSnatchArena = async (loggedInUser: UserRecord, arenaCode: string
     const dbAppError = mapDBError(error);
     if (dbAppError) throw dbAppError;
 
-    throw unexpectedError();
+    throw unexpectedError(error);
   }
 };
 
@@ -130,6 +138,7 @@ export const getSnatchArenaContenders = async (loggedInUser: UserRecord, arenaCo
       throw new AppError(
         AppErrorType.DATABASE_NOT_FOUND,
         `User with id ${loggedInUser.id} is not a contender in arena with code ${arenaCode}`,
+        null,
         ResourceType.CONTENDER
       );
     }
@@ -141,7 +150,7 @@ export const getSnatchArenaContenders = async (loggedInUser: UserRecord, arenaCo
     const dbAppError = mapDBError(error);
     if (dbAppError) throw dbAppError;
 
-    throw unexpectedError();
+    throw unexpectedError(error);
   }
 };
 
@@ -159,6 +168,6 @@ export const joinSnatchArena = async (arenaContenderData: InsertSnatchArenaConte
     const dbAppError = mapDBError(error);
     if (dbAppError) throw dbAppError;
 
-    throw unexpectedError();
+    throw unexpectedError(error);
   }
 };

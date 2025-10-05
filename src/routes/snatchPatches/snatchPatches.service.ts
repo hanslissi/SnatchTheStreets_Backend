@@ -33,6 +33,7 @@ export const createSnatchPatch = async (
       throw new AppError(
         AppErrorType.DATABASE_NOT_FOUND,
         `User with id ${userId} is not a contender in arena with code ${arenaCode}`,
+        null,
         ResourceType.CONTENDER
       );
     }
@@ -55,7 +56,7 @@ export const createSnatchPatch = async (
     const dbAppError = mapDBError(error);
     if (dbAppError) throw dbAppError;
 
-    throw unexpectedError();
+    throw unexpectedError(error);
   } finally {
     dbClient.release();
   }
