@@ -38,12 +38,12 @@ export const extractUserFromTokens = async (tokens: Credentials) => {
   const ticket = await verifyIdToken(`${tokens.id_token}`);
   const payload = ticket.getPayload();
 
-  if (!payload) throw new AppError(AppErrorType.AUTH_ERROR, "IdToken payload could not be read");
+  if (!payload) throw new AppError(AppErrorType.AUTH_ERROR, "IdToken payload could not be read", null);
 
   const { sub: id, email, name } = payload;
 
-  if (!email) throw new AppError(AppErrorType.AUTH_ERROR, "Google user email not found");
-  if (!name) throw new AppError(AppErrorType.AUTH_ERROR, "Google user name not found");
+  if (!email) throw new AppError(AppErrorType.AUTH_ERROR, "Google user email not found", null);
+  if (!name) throw new AppError(AppErrorType.AUTH_ERROR, "Google user name not found", null);
 
   const user = {
     googleId: id,

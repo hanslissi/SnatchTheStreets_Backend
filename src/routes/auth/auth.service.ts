@@ -1,6 +1,5 @@
-import { DatabaseError } from "pg";
 import { insertUser, selectUserByGoogleId, updateLastActive } from "../../db/users/users.queries";
-import { AppError, AppErrorType } from "../../types/errors";
+import { mapDBError, unexpectedError } from "../../types/errors";
 import { InsertUserInput } from "../../db/users/users.types";
 import db from "../../db/db";
 
@@ -10,7 +9,7 @@ import db from "../../db/db";
  * @returns the internal user id of the user (new id if created, existing one if exists)
  * @throws {AppError} if database operations fail
  */
-export const getOrCreateUser = async (userData: InsertUserInput): Promise<number> => {
+export const getOrCreateUser = async (userData: InsertUserInput) => {
   const dbClient = await db.connect();
   try {
     await dbClient.query("BEGIN");
@@ -27,28 +26,21 @@ export const getOrCreateUser = async (userData: InsertUserInput): Promise<number
       }
 
       await dbClient.query("COMMIT");
-      return user.id;
+      return user;
     }
 
     // Otherwise create new user
-    const createdUserId = await insertUser(userData, dbClient);
+    const createdUser = await insertUser(userData, dbClient);
 
     await dbClient.query("COMMIT");
-    return createdUserId;
+    return createdUser;
   } catch (error) {
     await dbClient.query("ROLLBACK");
-    if (error instanceof DatabaseError) {
-      // PostgreSQL unique violation
-      if (error.code === "23505") {
-        throw new AppError(AppErrorType.DATABASE_ERROR, `Duplicate user data: ${error.detail}`);
-      }
 
-      if (error.code === "ECONNREFUSED" || error.code === "ENOTFOUND") {
-        throw new AppError(AppErrorType.DATABASE_ERROR, "Database connection failed");
-      }
-    }
+    const dbAppError = mapDBError(error);
+    if (dbAppError) throw dbAppError;
 
-    throw new AppError(AppErrorType.DATABASE_ERROR, `Database operation failed`);
+    throw unexpectedError(error);
   } finally {
     dbClient.release();
   }

@@ -32,19 +32,19 @@ export const handleGoogleExchangeToken = [
 
     try {
       if (vQuery.error) {
-        throw new AppError(AppErrorType.AUTH_ERROR, `Google sent back an error: ${vQuery.error}`);
+        throw new AppError(AppErrorType.AUTH_ERROR, `Google sent back an error: ${vQuery.error}`, null);
       }
 
       if (!vQuery.code) {
-        throw new AppError(AppErrorType.AUTH_ERROR, `Google auth code not provided`);
+        throw new AppError(AppErrorType.AUTH_ERROR, `Google auth code not provided`, null);
       }
 
       const { tokens } = await oauth2Client.getToken(vQuery.code);
       const userData = await extractUserFromTokens(tokens);
-      const userId = await getOrCreateUser(userData);
+      const user = await getOrCreateUser(userData);
 
       const jwtPayload: JWTPayloadInput = {
-        userId: userId,
+        userId: user.id,
       };
 
       const token = jwt.sign(jwtPayload, config.JWT_SECRET, { expiresIn: "1h" });
@@ -58,17 +58,15 @@ export const handleGoogleExchangeToken = [
       });
 
       return redirectToLogin(res, { success: true });
-    } catch (err) {
-      console.error("Error on google auth token exchange/user login and creation:", err);
+    } catch (error) {
+      console.error("Error on google auth token exchange/user login and creation:", error);
 
-      if (err instanceof AppError) {
-        return redirectToLogin(res, { error: err.type });
+      if (error instanceof AppError) {
+        return redirectToLogin(res, { error: error.type });
       }
 
-      if (err instanceof GaxiosError && err.response?.data) {
-        const { error } = err.response.data;
-
-        if (error === "invalid_grant") {
+      if (error instanceof GaxiosError && error.response?.data) {
+        if (error.response.data.error === "invalid_grant") {
           // code was invalid, restart oauth process
           return handleGoogleLoginRedirect(req, res);
         }

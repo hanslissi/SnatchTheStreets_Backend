@@ -43,13 +43,13 @@ export const insertUser = async (userData: InsertUserInput, dbClient?: PoolClien
   const { googleId, email, name, pictureUrl } = userData;
 
   try {
-    const insertResult = await client.query<{ id: number }>(
+    const insertResult = await client.query<UserRecord>(
       `INSERT INTO users (google_id, email, username, profile_picture_url, created_at, last_active_at) 
        VALUES ($1, $2, $3, $4, current_timestamp, current_timestamp) 
-       RETURNING id`,
+       RETURNING *`,
       [googleId, email, name, pictureUrl]
     );
-    return insertResult.rows[0].id;
+    return insertResult.rows[0];
   } finally {
     if (!dbClient) {
       // immediately release it if we created a new one

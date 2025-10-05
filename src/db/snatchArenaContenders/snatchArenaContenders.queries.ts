@@ -7,6 +7,7 @@ import {
 } from "./snatchArenaContenders.types";
 import { PoolClient } from "pg";
 import db from "../db";
+import { parseRawContenders } from "./snatchArenaContenders.utils";
 
 export const selectContenderId = async (data: SelectContenderIdInput, dbClient?: PoolClient) => {
   const client = dbClient ?? (await db.connect());
@@ -40,15 +41,7 @@ export const selectContendersByArenaCode = async (arenaCode: string, dbClient?: 
       [arenaCode]
     );
 
-    const parsedContenderResult = contenderResult.rows.map(
-      (c) =>
-        ({
-          ...c,
-          territory_geometry: JSON.parse(c.territory_geometry),
-        } as SnatchArenaContenderRecord)
-    );
-
-    return parsedContenderResult;
+    return parseRawContenders(contenderResult.rows);
   } finally {
     if (!dbClient) {
       // immediately release it if we created a new one
@@ -65,11 +58,14 @@ export const insertSnatchArenaContender = async (
   const { userId, arenaCode, color } = contenderData;
 
   try {
-    await client.query(
+    const insertResult = await client.query<SnatchArenaContenderRecordRaw>(
       `INSERT INTO snatch_arena_contenders (user_id, snatch_arena_code, color, joined_at)
-       VALUES ($1, $2, $3, current_timestamp)`,
+       VALUES ($1, $2, $3, current_timestamp)
+       RETURNING *`,
       [userId, arenaCode, color]
     );
+
+    return parseRawContenders(insertResult.rows)[0];
   } finally {
     if (!dbClient) {
       // immediately release it if we created a new one

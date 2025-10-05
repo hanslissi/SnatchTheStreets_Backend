@@ -38,7 +38,7 @@ export const notFound = (res: Response, resourceType: string, resourceId?: numbe
     error: AppErrorType.DATABASE_NOT_FOUND,
     message: resourceId
       ? `${resourceType} not found with id: ${resourceId}`
-      : `${resourceType} not found with`,
+      : `${resourceType} not found`,
   });
 };
 

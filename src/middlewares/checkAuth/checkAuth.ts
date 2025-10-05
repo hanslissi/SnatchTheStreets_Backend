@@ -24,7 +24,7 @@ export const checkAuth = [
       const userData = await selectUserById(decoded.userId);
 
       if (!userData) {
-        throw new AppError(AppErrorType.NOT_FOUND, `couldn't find user with id: ${decoded.userId}`);
+        throw new AppError(AppErrorType.NOT_FOUND, `couldn't find user with id: ${decoded.userId}`, null);
       }
 
       req.loggedInUser = userData;
