@@ -15,6 +15,7 @@ export type SnatchArenaContenderRecordRaw = {
   left_at?: Date;
   username: string;
   profile_picture_url: string;
+  territory_area: number;
 };
 
 export type SnatchArenaContenderRecord = {
@@ -27,6 +28,7 @@ export type SnatchArenaContenderRecord = {
   left_at?: Date;
   username: string;
   profile_picture_url: string;
+  territory_area: number;
 };
 
 export type InsertSnatchArenaContenderInput = {

@@ -5,7 +5,7 @@ import {
   SnatchArenaContenderRecordRaw,
   UpdateEnemiesTerritoriesInput,
 } from "./snatchArenaContenders.types";
-import { PoolClient } from "pg";
+import { Pool, PoolClient } from "pg";
 import db from "../db";
 import { parseRawContenders } from "./snatchArenaContenders.utils";
 
@@ -34,7 +34,7 @@ export const selectContendersByArenaCode = async (arenaCode: string, dbClient?: 
 
   try {
     const contenderResult = await client.query<SnatchArenaContenderRecordRaw>(
-      `SELECT c.id, c.user_id, c.snatch_arena_code, c.color, c.joined_at, c.left_at, ST_AsGeoJSON(c.territory_geometry) as territory_geometry, u.username, u.profile_picture_url
+      `SELECT c.id, c.user_id, c.snatch_arena_code, c.color, c.joined_at, c.left_at, ST_AsGeoJSON(c.territory_geometry) as territory_geometry, u.username, u.profile_picture_url, ST_AREA(territory_geometry::geography) as territory_area
        FROM snatch_arena_contenders as c
        INNER JOIN users as u ON c.user_id = u.id
        WHERE c.snatch_arena_code = $1`,
