@@ -1,14 +1,14 @@
 import {
-  SnatchArenaContenderRecord,
-  SnatchArenaContenderRecordRaw,
+  ContenderRecord,
+  ContenderRecordRaw,
 } from "./snatchArenaContenders.types";
 
-export const parseRawContenders = (rawContenders: SnatchArenaContenderRecordRaw[]) => {
+export const parseRawContenders = (rawContenders: ContenderRecordRaw[]) => {
   return rawContenders.map(
     (c) =>
       ({
         ...c,
         territory_geometry: JSON.parse(c.territory_geometry),
-      } as SnatchArenaContenderRecord)
+      } as ContenderRecord)
   );
 };

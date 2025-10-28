@@ -1,12 +1,12 @@
-import { CreateSnatchPatchInput, SnatchPatchRecordRaw } from "./snatchPatches.types";
+import { CreatePatchInput, PatchRecordRaw } from "./snatchPatches.types";
 import { PoolClient } from "pg";
 import db from "../db";
 import { parseRawPatches } from "./snatchPatches.utils";
 
-export const selectSnatchPatchById = async (id: number, dbClient?: PoolClient) => {
+export const selectPatchById = async (id: number, dbClient?: PoolClient) => {
   const client = dbClient ?? (await db.connect());
   try {
-    const patchResult = await client.query<SnatchPatchRecordRaw>(
+    const patchResult = await client.query<PatchRecordRaw>(
       `SELECT id, contender_id, snatch_time, ST_AsGeoJSON(patch_geometry) as patch_geometry
        FROM snatch_patches
        WHERE id = $1`,
@@ -24,15 +24,15 @@ export const selectSnatchPatchById = async (id: number, dbClient?: PoolClient) =
   }
 };
 
-export const insertSnatchPatch = async (
-  snatchPatchData: CreateSnatchPatchInput,
+export const insertPatch = async (
+  patchData: CreatePatchInput,
   dbClient?: PoolClient
 ) => {
   const client = dbClient ?? (await db.connect());
-  const { contenderId, patchGeometry } = snatchPatchData;
+  const { contenderId, patchGeometry } = patchData;
 
   try {
-    const insertResult = await client.query<SnatchPatchRecordRaw>(
+    const insertResult = await client.query<PatchRecordRaw>(
       `INSERT INTO snatch_patches (contender_id, patch_geometry, snatch_time)
        VALUES ($1, ST_SetSRID(ST_BUFFER(ST_GeomFromGeoJSON($2), 0.0003), 4326), current_timestamp)
        RETURNING *`,

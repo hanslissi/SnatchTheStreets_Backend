@@ -1,8 +1,8 @@
 import {
-  InsertSnatchArenaContenderInput,
+  InsertContenderInput,
   SelectContenderIdInput,
-  SnatchArenaContenderRecord,
-  SnatchArenaContenderRecordRaw,
+  ContenderRecord,
+  ContenderRecordRaw,
   UpdateEnemiesTerritoriesInput,
 } from "./snatchArenaContenders.types";
 import { Pool, PoolClient } from "pg";
@@ -33,7 +33,7 @@ export const selectContendersByArenaCode = async (arenaCode: string, dbClient?: 
   const client = dbClient ?? (await db.connect());
 
   try {
-    const contenderResult = await client.query<SnatchArenaContenderRecordRaw>(
+    const contenderResult = await client.query<ContenderRecordRaw>(
       `SELECT c.id, c.user_id, c.snatch_arena_code, c.color, c.joined_at, c.left_at, ST_AsGeoJSON(c.territory_geometry) as territory_geometry, u.username, u.profile_picture_url, ST_AREA(territory_geometry::geography) as territory_area
        FROM snatch_arena_contenders as c
        INNER JOIN users as u ON c.user_id = u.id
@@ -50,15 +50,15 @@ export const selectContendersByArenaCode = async (arenaCode: string, dbClient?: 
   }
 };
 
-export const insertSnatchArenaContender = async (
-  contenderData: InsertSnatchArenaContenderInput,
+export const insertArenaContender = async (
+  contenderData: InsertContenderInput,
   dbClient?: PoolClient
 ) => {
   const client = dbClient ?? (await db.connect());
   const { userId, arenaCode, color } = contenderData;
 
   try {
-    const insertResult = await client.query<SnatchArenaContenderRecordRaw>(
+    const insertResult = await client.query<ContenderRecordRaw>(
       `INSERT INTO snatch_arena_contenders (user_id, snatch_arena_code, color, joined_at)
        VALUES ($1, $2, $3, current_timestamp)
        RETURNING *`,
@@ -79,7 +79,7 @@ export const insertSnatchArenaContender = async (
  * (force multipolygon since inevitably this will happen anyways)
  * can be done only with providing patchId, since patches are already linked to a single contender => single territory
  */
-export const updateTerritoryAddSnatchPatch = async (patchId: number, dbClient?: PoolClient) => {
+export const updateTerritoryAddPatch = async (patchId: number, dbClient?: PoolClient) => {
   const client = dbClient ?? (await db.connect());
 
   try {

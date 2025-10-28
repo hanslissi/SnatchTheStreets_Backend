@@ -5,7 +5,7 @@ export type SelectContenderIdInput = {
   arenaCode: string;
 };
 
-export type SnatchArenaContenderRecordRaw = {
+export type ContenderRecordRaw = {
   id: number;
   user_id: number;
   snatch_arena_code: string;
@@ -18,7 +18,7 @@ export type SnatchArenaContenderRecordRaw = {
   territory_area: number;
 };
 
-export type SnatchArenaContenderRecord = {
+export type ContenderRecord = {
   id: number;
   user_id: number;
   snatch_arena_code: string;
@@ -31,7 +31,7 @@ export type SnatchArenaContenderRecord = {
   territory_area: number;
 };
 
-export type InsertSnatchArenaContenderInput = {
+export type InsertContenderInput = {
   userId: number;
   arenaCode: string;
   color: string;

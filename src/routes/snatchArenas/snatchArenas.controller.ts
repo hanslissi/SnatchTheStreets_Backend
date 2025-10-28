@@ -2,16 +2,16 @@ import { Request, Response } from "express";
 import { checkAuth } from "../../middlewares/checkAuth/checkAuth";
 import { validateBody, validateParams } from "../../middlewares/validateRequestSchema";
 import {
-  CreateSnatchArenaBody,
-  createSnatchArenaBodySchema,
-  GetAllSnatchArenaContendersParams,
-  getAllSnatchArenaContendersParamsSchema,
-  GetSnatchArenaParams,
-  getSnatchArenaParamsSchema,
-  JoinSnatchArenaBody,
-  joinSnatchArenaBodySchema,
-  JoinSnatchArenaParams,
-  joinSnatchArenaParamsSchema,
+  CreateArenaBody,
+  createArenaBodySchema,
+  GetArenaContendersParams,
+  getArenaContendersParamsSchema,
+  GetArenaParams,
+  getArenaParamsSchema,
+  JoinArenaBody,
+  joinArenaBodySchema,
+  JoinArenaParams,
+  joinArenaParamsSchema,
 } from "./snatchArenas.schemas";
 import { UserRecord } from "../../db/users/users.types";
 import {
@@ -22,29 +22,29 @@ import {
   serverError,
 } from "../../helpers/responseHelpers";
 import {
-  createSnatchArena,
-  getSnatchArena,
-  getAllSnatchArenas,
-  joinSnatchArena,
-  getSnatchArenaContenders,
+  createArena,
+  getArena,
+  getAllArenas,
+  joinArena,
+  getArenaContenders,
 } from "./snatchArenas.service";
 import { randomHexColor } from "../../util/colorUtils";
 import { AppError, AppErrorType } from "../../types/errors";
 
-export const handleCreateSnatchArena = [
+export const handleCreateArena = [
   // Only authenticated users can create arenas
   ...checkAuth,
 
   // Validate body structure (basically a required middleware)
-  validateBody(createSnatchArenaBodySchema),
+  validateBody(createArenaBodySchema),
 
-  // handleCreateSnatchArena functionality with guaranteed body and logged in user
+  // handleCreateArena functionality with guaranteed body and logged in user
   async (req: Request, res: Response) => {
     const loggedInUser = req.loggedInUser as UserRecord;
-    const vBody = req.validatedBody as CreateSnatchArenaBody;
+    const vBody = req.validatedBody as CreateArenaBody;
 
     try {
-      const createdArena = await createSnatchArena({
+      const createdArena = await createArena({
         title: vBody.title,
         startedAt: vBody.startedAt,
         createdByUserId: loggedInUser.id,
@@ -59,16 +59,16 @@ export const handleCreateSnatchArena = [
   },
 ];
 
-export const handleGetAllSnatchArenas = [
+export const handleGetAllArenas = [
   // Only authenticated users can get arenas
   ...checkAuth,
 
-  // handleGetAllSnatchArenas functionality with guaranteed body and logged in user
+  // handleGetAllArenas functionality with guaranteed body and logged in user
   async (req: Request, res: Response) => {
     const loggedInUser = req.loggedInUser as UserRecord;
 
     try {
-      const arenas = await getAllSnatchArenas(loggedInUser);
+      const arenas = await getAllArenas(loggedInUser);
 
       return okResource(res, arenas);
     } catch (error) {
@@ -79,20 +79,20 @@ export const handleGetAllSnatchArenas = [
   },
 ];
 
-export const handleGetSnatchArena = [
+export const handleGetArena = [
   // Only authenticated users can get arenas
   ...checkAuth,
 
   // Validate params structure (basically a required middleware)
-  validateParams(getSnatchArenaParamsSchema),
+  validateParams(getArenaParamsSchema),
 
-  // handleGetSnatchArena functionality with guaranteed params and logged in user
+  // handleGetArena functionality with guaranteed params and logged in user
   async (req: Request, res: Response) => {
     const loggedInUser = req.loggedInUser as UserRecord;
-    const vParams = req.validatedParams as GetSnatchArenaParams;
+    const vParams = req.validatedParams as GetArenaParams;
 
     try {
-      const arena = await getSnatchArena(loggedInUser, vParams.arenaCode);
+      const arena = await getArena(loggedInUser, vParams.arenaCode);
 
       return okResource(res, arena);
     } catch (error) {
@@ -107,20 +107,20 @@ export const handleGetSnatchArena = [
   },
 ];
 
-export const handleGetSnatchArenaContenders = [
+export const handleGetArenaContenders = [
   // Only authenticated users can get contenders
   ...checkAuth,
 
   // Validate params structure (basically a required middleware)
-  validateParams(getAllSnatchArenaContendersParamsSchema),
+  validateParams(getArenaContendersParamsSchema),
 
-  // getAllSnatchArenaContenders functionality with guaranteed params and logged in user
+  // handleGetArenaContenders functionality with guaranteed params and logged in user
   async (req: Request, res: Response) => {
     const loggedInUser = req.loggedInUser as UserRecord;
-    const vParams = req.validatedParams as GetAllSnatchArenaContendersParams;
+    const vParams = req.validatedParams as GetArenaContendersParams;
 
     try {
-      const contenders = await getSnatchArenaContenders(loggedInUser, vParams.arenaCode);
+      const contenders = await getArenaContenders(loggedInUser, vParams.arenaCode);
 
       return okResource(res, contenders);
     } catch (error) {
@@ -135,22 +135,22 @@ export const handleGetSnatchArenaContenders = [
   },
 ];
 
-export const handleJoinSnatchArena = [
+export const handleJoinArena = [
   // Only authenticated users can join arenas
   ...checkAuth,
 
   // Validate params, body structure (basically a required middleware)
-  validateParams(joinSnatchArenaParamsSchema),
-  validateBody(joinSnatchArenaBodySchema),
+  validateParams(joinArenaParamsSchema),
+  validateBody(joinArenaBodySchema),
 
-  // handleJoinSnatchArena functionality with guaranteed params, body and logged in user
+  // handleJoinArena functionality with guaranteed params, body and logged in user
   async (req: Request, res: Response) => {
     const loggedInUser = req.loggedInUser as UserRecord;
-    const vParams = req.validatedParams as JoinSnatchArenaParams;
-    const vBody = req.validatedBody as JoinSnatchArenaBody;
+    const vParams = req.validatedParams as JoinArenaParams;
+    const vBody = req.validatedBody as JoinArenaBody;
 
     try {
-      const createdContender = await joinSnatchArena({
+      const createdContender = await joinArena({
         userId: loggedInUser.id,
         arenaCode: vParams.arenaCode,
         color: vBody.color ?? randomHexColor(),

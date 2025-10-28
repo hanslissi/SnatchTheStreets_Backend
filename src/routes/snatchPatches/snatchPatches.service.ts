@@ -1,10 +1,10 @@
 import {
   selectContenderId,
   updateEnemiesTerritories,
-  updateTerritoryAddSnatchPatch,
+  updateTerritoryAddPatch,
 } from "../../db/snatchArenaContenders/snatchArenaContenders.queries";
 import { AppError, AppErrorType, mapDBError, ResourceType, unexpectedError } from "../../types/errors";
-import { insertSnatchPatch } from "../../db/snatchPatches/snatchPatches.queries";
+import { insertPatch } from "../../db/snatchPatches/snatchPatches.queries";
 import { GeoJSONPolygon } from "../../types/geoSchemas";
 import db from "../../db/db";
 
@@ -17,7 +17,7 @@ import db from "../../db/db";
  * @throws {AppError} db errors
  * DATABASE_NOT_FOUND:CONTENDER: if the user is not a contender. (also if arena doesnt exist)
  */
-export const createSnatchPatch = async (
+export const createPatch = async (
   userId: number,
   arenaCode: string,
   patchGeometry: GeoJSONPolygon
@@ -39,10 +39,10 @@ export const createSnatchPatch = async (
     }
 
     // create new snatchpatch for the posting contender
-    const createdPatch = await insertSnatchPatch({ contenderId, patchGeometry }, dbClient);
+    const createdPatch = await insertPatch({ contenderId, patchGeometry }, dbClient);
 
     // union this new patch to the posting contender's territory
-    await updateTerritoryAddSnatchPatch(createdPatch.id, dbClient);
+    await updateTerritoryAddPatch(createdPatch.id, dbClient);
 
     // subtract the posting contender's territory from all other contenders
     await updateEnemiesTerritories({ contenderId, arenaCode }, dbClient);

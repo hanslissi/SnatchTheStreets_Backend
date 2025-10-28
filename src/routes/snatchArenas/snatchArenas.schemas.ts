@@ -1,31 +1,31 @@
 import z from "zod";
 
-export const createSnatchArenaBodySchema = z.object({
+export const createArenaBodySchema = z.object({
   title: z.string(),
   startedAt: z.coerce.date().optional(),
 });
-export type CreateSnatchArenaBody = z.infer<typeof createSnatchArenaBodySchema>;
+export type CreateArenaBody = z.infer<typeof createArenaBodySchema>;
 
-export const getSnatchArenaParamsSchema = z.object({
+export const getArenaParamsSchema = z.object({
   arenaCode: z.string().length(6),
 });
-export type GetSnatchArenaParams = z.infer<typeof getSnatchArenaParamsSchema>;
+export type GetArenaParams = z.infer<typeof getArenaParamsSchema>;
 
-export const getAllSnatchArenaContendersParamsSchema = z.object({
+export const getArenaContendersParamsSchema = z.object({
   arenaCode: z.string().length(6),
 });
-export type GetAllSnatchArenaContendersParams = z.infer<
-  typeof getAllSnatchArenaContendersParamsSchema
+export type GetArenaContendersParams = z.infer<
+  typeof getArenaContendersParamsSchema
 >;
 
-export const joinSnatchArenaParamsSchema = z.strictObject({
+export const joinArenaParamsSchema = z.strictObject({
   arenaCode: z.string().length(6),
 });
-export type JoinSnatchArenaParams = z.infer<typeof joinSnatchArenaParamsSchema>;
+export type JoinArenaParams = z.infer<typeof joinArenaParamsSchema>;
 
-export const joinSnatchArenaBodySchema = z
+export const joinArenaBodySchema = z
   .object({
     color: z.string().optional(),
   })
   .default({});
-export type JoinSnatchArenaBody = z.infer<typeof joinSnatchArenaBodySchema>;
+export type JoinArenaBody = z.infer<typeof joinArenaBodySchema>;
