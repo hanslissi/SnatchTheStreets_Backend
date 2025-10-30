@@ -1,13 +1,16 @@
-import {
+import type {
   InsertContenderInput,
   SelectContenderIdInput,
-  ContenderRecord,
-  ContenderRecordRaw,
   UpdateEnemiesTerritoriesInput,
+  ContenderUserRecordRaw,
+  ContenderUserRecord,
+  ContenderRecordRaw,
+  ContenderRecordGeoJSONRaw,
+  ContenderRecordGeoJSON,
 } from "./snatchArenaContenders.types";
-import { Pool, PoolClient } from "pg";
+import type { PoolClient } from "pg";
 import db from "../db";
-import { parseRawContenders } from "./snatchArenaContenders.utils";
+import { parseGeoJSONField } from "../../util/geojsonUtils";
 
 export const selectContenderId = async (data: SelectContenderIdInput, dbClient?: PoolClient) => {
   const client = dbClient ?? (await db.connect());
@@ -33,15 +36,20 @@ export const selectContendersByArenaCode = async (arenaCode: string, dbClient?: 
   const client = dbClient ?? (await db.connect());
 
   try {
-    const contenderResult = await client.query<ContenderRecordRaw>(
-      `SELECT c.id, c.user_id, c.snatch_arena_code, c.color, c.joined_at, c.left_at, ST_AsGeoJSON(c.territory_geometry) as territory_geometry, u.username, u.profile_picture_url, ST_AREA(territory_geometry::geography) as territory_area
+    const contenderResult = await client.query<ContenderUserRecordRaw>(
+      `SELECT c.id, c.user_id, c.snatch_arena_code, c.color, c.joined_at, c.left_at, ST_AsGeoJSON(c.territory_geometry) as territory_geometry_geojson_str, u.username, u.profile_picture_url
        FROM snatch_arena_contenders as c
        INNER JOIN users as u ON c.user_id = u.id
        WHERE c.snatch_arena_code = $1`,
       [arenaCode]
     );
 
-    return parseRawContenders(contenderResult.rows);
+    return parseGeoJSONField(
+      contenderResult.rows,
+      "territory_geometry_geojson_str",
+      "territory_geometry_geojson",
+      "multipolygon"
+    ) as ContenderUserRecord[];
   } finally {
     if (!dbClient) {
       // immediately release it if we created a new one
@@ -58,14 +66,19 @@ export const insertArenaContender = async (
   const { userId, arenaCode, color } = contenderData;
 
   try {
-    const insertResult = await client.query<ContenderRecordRaw>(
+    const insertResult = await client.query<ContenderRecordGeoJSONRaw>(
       `INSERT INTO snatch_arena_contenders (user_id, snatch_arena_code, color, joined_at)
        VALUES ($1, $2, $3, current_timestamp)
-       RETURNING *`,
+       RETURNING id, user_id, snatch_arena_code, color, joined_at, left_at, ST_AsGeoJSON(c.territory_geometry) as territory_geometry_geojson_str`,
       [userId, arenaCode, color]
     );
 
-    return parseRawContenders(insertResult.rows)[0];
+    return parseGeoJSONField(
+      insertResult.rows,
+      "territory_geometry_geojson_str",
+      "territory_geometry_geojson",
+      "multipolygon"
+    )[0] as ContenderRecordGeoJSON;
   } finally {
     if (!dbClient) {
       // immediately release it if we created a new one

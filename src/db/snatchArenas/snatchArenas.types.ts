@@ -3,8 +3,8 @@ export type ArenaRecord = {
   title: string;
   created_by_user_id: number;
   created_at: Date;
-  started_at?: Date;
-  ended_at?: Date;
+  started_at: Date | null;
+  ended_at: Date | null;
 };
 
 export type InsertArenaInput = {
