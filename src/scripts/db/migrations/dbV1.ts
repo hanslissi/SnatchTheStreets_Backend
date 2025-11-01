@@ -1,4 +1,4 @@
-export const createFunctionGenerateUUIDCode = `
+const createFunctionGenerateUUIDCode = `
 CREATE OR REPLACE FUNCTION generate_uuid_code()
 RETURNS CHAR(6) AS $$
 DECLARE
@@ -17,13 +17,13 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;`;
 
-export const createTableDBVersion = `
+const createTableDBVersion = `
 CREATE TABLE IF NOT EXISTS db_version (
   version INTEGER PRIMARY KEY,
   upgraded_at TIMESTAMP DEFAULT current_timestamp
 );`;
 
-export const createTableUsers = `
+const createTableUsers = `
 CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
     google_id VARCHAR(255) UNIQUE NOT NULL,
@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS users (
     last_active_at TIMESTAMP NOT NULL
 );`;
 
-export const createTableSnatchArenas = `
+const createTableSnatchArenas = `
 CREATE TABLE IF NOT EXISTS snatch_arenas (
     arena_code CHAR(6) PRIMARY KEY DEFAULT generate_uuid_code (),
     title VARCHAR(255) NOT NULL CHECK (title <> ''),
@@ -44,7 +44,7 @@ CREATE TABLE IF NOT EXISTS snatch_arenas (
     ended_at TIMESTAMP
 );`;
 
-export const createTableSnatchArenaContenders = `
+const createTableSnatchArenaContenders = `
 CREATE TABLE IF NOT EXISTS snatch_arena_contenders (
     id INTEGER PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
     user_id INTEGER REFERENCES users (id),
@@ -56,7 +56,7 @@ CREATE TABLE IF NOT EXISTS snatch_arena_contenders (
     UNIQUE (snatch_arena_code, user_id)
 );`;
 
-export const createTableSnatchPatches = `
+const createTableSnatchPatches = `
 CREATE TABLE IF NOT EXISTS snatch_patches (
     id INTEGER PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
     contender_id INTEGER NOT NULL REFERENCES snatch_arena_contenders (id) ON DELETE CASCADE,
@@ -64,7 +64,7 @@ CREATE TABLE IF NOT EXISTS snatch_patches (
     patch_geometry geometry NOT NULL
 );`;
 
-export const createFunctionSubtractTerritory = `
+const createFunctionSubtractTerritory = `
 CREATE OR REPLACE FUNCTION subtract_territory(contenderId INT, arenaCode CHAR(6))
 RETURNS VOID AS $$
 BEGIN
@@ -100,3 +100,13 @@ BEGIN
           AND c.snatch_arena_code = arenaCode;
 END;
 $$ LANGUAGE plpgsql;`;
+
+export const dbV1MigrationQueryStatements = [
+  createFunctionGenerateUUIDCode,
+  createTableDBVersion,
+  createTableUsers,
+  createTableSnatchArenas,
+  createTableSnatchArenaContenders,
+  createTableSnatchPatches,
+  createFunctionSubtractTerritory,
+];

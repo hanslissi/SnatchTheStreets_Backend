@@ -1,7 +1,8 @@
 import "dotenv/config";
 import { DatabaseError, PoolClient } from "pg";
 import { colorizeLogMsg } from "../../util/loggingUtils";
-import * as dbV1MigrationStatements from "./migrations/dbV1";
+import { dbV1MigrationQueryStatements } from "./migrations/dbV1";
+import { dbV2MigrationQueryStatements } from "./migrations/dbV2";
 import db from "../../db/db";
 
 type DBMigration = {
@@ -15,7 +16,16 @@ const migrations: DBMigration[] = [
     description:
       "Add basic structure of users, snatch_arenas, snatch_patches, snatch_arena_contenders with each contender only having one territory. And a function that generates a 6 letter UUID for an arena",
     migrate: async (dbClient) => {
-      for (const query of Object.values(dbV1MigrationStatements)) {
+      for (const query of dbV1MigrationQueryStatements) {
+        await dbClient.query(query);
+      }
+    },
+  },
+  {
+    description:
+      "Add territories, territory_owners tables and alter snatch_patches and snatch_arena_contenders. All to support multi-contender territories. Also migrates all current data to this new db schema (hopefully)",
+    migrate: async (dbClient) => {
+      for (const query of dbV2MigrationQueryStatements) {
         await dbClient.query(query);
       }
     },
@@ -49,6 +59,12 @@ const upgradeDB = async () => {
   const client = await db.connect();
   try {
     console.log(DBUPGRADELOG, colorizeLogMsg("Starting db upgrade workflow", { color: "cyan" }));
+
+    // print postgresql notices
+    client.on("notice", (message) => {
+      console.log(DBUPGRADELOG, colorizeLogMsg(`PG-Notice: ${message}`, { color: "yellow" }));
+    });
+
     await client.query("BEGIN");
 
     const currentDBVersion = await getCurrentDBVersion();
