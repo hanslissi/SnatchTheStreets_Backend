@@ -1,10 +1,9 @@
-import { InsertArenaInput, ArenaRecord } from "./snatchArenas.types";
-import { PoolClient } from "pg";
-import db from "../db";
+import type { InsertArenaInput, ArenaRecord } from "./snatchArenas.types";
+import type { PoolClient } from "pg";
+import { withDbClient } from "../utils/withDbClient";
 
 export const selectArenaByCode = async (code: string, dbClient?: PoolClient) => {
-  const client = dbClient ?? (await db.connect());
-  try {
+  return await withDbClient(dbClient, async (client) => {
     const arenaResult = await client.query<ArenaRecord>(
       `SELECT arena_code, title, created_by_user_id, created_at, started_at, ended_at 
        FROM snatch_arenas 
@@ -12,18 +11,11 @@ export const selectArenaByCode = async (code: string, dbClient?: PoolClient) => 
       [code]
     );
     return arenaResult.rows[0] ? arenaResult.rows[0] : null;
-  } finally {
-    if (!dbClient) {
-      // immediately release it if we created a new one
-      client.release();
-    }
-  }
+  });
 };
 
 export const selectJoinedArenas = async (userId: number, dbClient?: PoolClient) => {
-  const client = dbClient ?? (await db.connect());
-
-  try {
+  return await withDbClient(dbClient, async (client) => {
     const arenasResult = await client.query<ArenaRecord>(
       `SELECT a.arena_code, a.title, a.created_by_user_id, a.created_at, a.started_at, a.ended_at
        FROM snatch_arenas as a
@@ -32,34 +24,19 @@ export const selectJoinedArenas = async (userId: number, dbClient?: PoolClient) 
       [userId]
     );
     return arenasResult.rows;
-  } finally {
-    if (!dbClient) {
-      // immediately release it if we created a new one
-      client.release();
-    }
-  }
+  });
 };
 
-export const insertArena = async (
-  arenaData: InsertArenaInput,
-  dbClient?: PoolClient
-) => {
-  const client = dbClient ?? (await db.connect());
-  const { title, createdByUserId, startedAt } = arenaData;
-
-  try {
+export const insertArena = async (arenaData: InsertArenaInput, dbClient?: PoolClient) => {
+  return await withDbClient(dbClient, async (client) => {
+    const { title, createdByUserId, startedAt } = arenaData;
     const insertResult = await client.query<ArenaRecord>(
       `INSERT INTO snatch_arenas (title, created_by_user_id, started_at, created_at)
-       VALUES ($1, $2, $3, current_timestamp)
-       RETURNING *`,
+         VALUES ($1, $2, $3, current_timestamp)
+         RETURNING *`,
       [title, createdByUserId, startedAt]
     );
 
     return insertResult.rows[0];
-  } finally {
-    if (!dbClient) {
-      // immediately release it if we created a new one
-      client.release();
-    }
-  }
+  });
 };

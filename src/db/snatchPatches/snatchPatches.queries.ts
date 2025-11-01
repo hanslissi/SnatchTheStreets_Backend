@@ -1,16 +1,14 @@
-import {
-  CreatePatchInput,
+import type {
+  InsertPatchInput,
   PatchRecordGeoJSON,
   PatchRecordGeoJSONRaw,
-  PatchRecordRaw,
 } from "./snatchPatches.types";
-import { PoolClient } from "pg";
-import db from "../db";
+import type { PoolClient } from "pg";
 import { parseGeoJSONField } from "../../util/geojsonUtils";
+import { withDbClient } from "../utils/withDbClient";
 
 export const selectPatchById = async (id: number, dbClient?: PoolClient) => {
-  const client = dbClient ?? (await db.connect());
-  try {
+  return await withDbClient(dbClient, async (client) => {
     const patchResult = await client.query<PatchRecordGeoJSONRaw>(
       `SELECT id, contender_id, snatch_time, ST_AsGeoJSON(patch_geometry) as patch_geometry_geojson_str
        FROM snatch_patches
@@ -26,23 +24,17 @@ export const selectPatchById = async (id: number, dbClient?: PoolClient) => {
     ) as PatchRecordGeoJSON[];
 
     return parsedPatchResult[0] ? parsedPatchResult[0] : null;
-  } finally {
-    if (!dbClient) {
-      // immediately release it if we created a new one
-      client.release();
-    }
-  }
+  });
 };
 
-export const insertPatch = async (patchData: CreatePatchInput, dbClient?: PoolClient) => {
-  const client = dbClient ?? (await db.connect());
-  const { contenderId, patchGeometry } = patchData;
+export const insertPatch = async (patchData: InsertPatchInput, dbClient?: PoolClient) => {
+  return await withDbClient(dbClient, async (client) => {
+    const { contenderId, patchGeometry } = patchData;
 
-  try {
     const insertResult = await client.query<PatchRecordGeoJSONRaw>(
       `INSERT INTO snatch_patches (contender_id, patch_geometry, snatch_time)
-       VALUES ($1, ST_SetSRID(ST_BUFFER(ST_GeomFromGeoJSON($2), 0.0003), 4326), current_timestamp)
-       RETURNING id, contender_id, snatch_time, ST_AsGeoJSON(patch_geometry) as patch_geometry_geojson_str`,
+         VALUES ($1, ST_SetSRID(ST_BUFFER(ST_GeomFromGeoJSON($2), 0.0003), 4326), current_timestamp)
+         RETURNING id, contender_id, snatch_time, ST_AsGeoJSON(patch_geometry) as patch_geometry_geojson_str`,
       [contenderId, JSON.stringify(patchGeometry)]
     );
 
@@ -52,10 +44,5 @@ export const insertPatch = async (patchData: CreatePatchInput, dbClient?: PoolCl
       "patch_geometry_geojson",
       "polygon"
     )[0] as PatchRecordGeoJSON;
-  } finally {
-    if (!dbClient) {
-      // immediately release it if we created a new one
-      client.release();
-    }
-  }
+  });
 };
