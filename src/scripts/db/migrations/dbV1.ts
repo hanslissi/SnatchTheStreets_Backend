@@ -1,68 +1,57 @@
-const createFunctionGenerateUUIDCode = `
-CREATE OR REPLACE FUNCTION generate_uuid_code()
-RETURNS CHAR(6) AS $$
-DECLARE
-  new_code CHAR(6);
-BEGIN
-  LOOP
-    -- Take first 6 chars of UUID, force uppercase
-    new_code := upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 6));
-
-    -- Check for collision with existing codes
-    PERFORM 1 FROM snatch_arenas WHERE arena_code = new_code;
-    IF NOT FOUND THEN
-      RETURN new_code;
-    END IF;
-  END LOOP;
-END;
-$$ LANGUAGE plpgsql;`;
-
 const createTableDBVersion = `
 CREATE TABLE IF NOT EXISTS db_version (
   version INTEGER PRIMARY KEY,
   upgraded_at TIMESTAMP DEFAULT current_timestamp
 );`;
 
-const createTableUsers = `
-CREATE TABLE IF NOT EXISTS users (
-    id INTEGER PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
-    google_id VARCHAR(255) UNIQUE NOT NULL,
-    email VARCHAR(255) NOT NULL,
-    username VARCHAR(255) UNIQUE NOT NULL CHECK (username <> ''),
-    profile_picture_url VARCHAR(255),
-    created_at TIMESTAMP NOT NULL,
-    last_active_at TIMESTAMP NOT NULL
-);`;
+const dropPkSnatchArenaContenders = `
+ALTER TABLE snatch_arena_contenders 
+DROP CONSTRAINT snatch_arena_contenders_pkey;`;
 
-const createTableSnatchArenas = `
-CREATE TABLE IF NOT EXISTS snatch_arenas (
-    arena_code CHAR(6) PRIMARY KEY DEFAULT generate_uuid_code (),
-    title VARCHAR(255) NOT NULL CHECK (title <> ''),
-    created_by_user_id INTEGER REFERENCES users (id) NOT NULL,
-    created_at TIMESTAMP NOT NULL,
-    started_at TIMESTAMP,
-    ended_at TIMESTAMP
-);`;
+const snatchArenaContendersAddColumnId = `
+ALTER TABLE snatch_arena_contenders
+ADD COLUMN id INTEGER GENERATED ALWAYS AS IDENTITY;`;
 
-const createTableSnatchArenaContenders = `
-CREATE TABLE IF NOT EXISTS snatch_arena_contenders (
-    id INTEGER PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
-    user_id INTEGER REFERENCES users (id),
-    snatch_arena_code CHAR(6) REFERENCES snatch_arenas (arena_code) ON DELETE CASCADE,
-    color CHAR(6) NOT NULL,
-    joined_at TIMESTAMP NOT NULL,
-    left_at TIMESTAMP,
-    territory_geometry geometry,
-    UNIQUE (snatch_arena_code, user_id)
-);`;
+const snatchArenaContendersAddTerritoryGeom = `
+ALTER TABLE snatch_arena_contenders
+ADD COLUMN territory_geometry geometry;`;
 
-const createTableSnatchPatches = `
-CREATE TABLE IF NOT EXISTS snatch_patches (
-    id INTEGER PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
-    contender_id INTEGER NOT NULL REFERENCES snatch_arena_contenders (id) ON DELETE CASCADE,
-    snatch_time TIMESTAMP NOT NULL,
-    patch_geometry geometry NOT NULL
-);`;
+const snatchArenaContendersAddConstraintPk = `
+ALTER TABLE snatch_arena_contenders
+ADD CONSTRAINT snatch_arena_contenders_pkey PRIMARY KEY (id);`;
+
+const snatchArenaContendersAddConstraingUnique = `
+ALTER TABLE snatch_arena_contenders
+ADD CONSTRAINT snatch_arena_contenders_unique UNIQUE (snatch_arena_code, user_id);`;
+
+const updateSnatchArenaContenders = `
+UPDATE snatch_arena_contenders AS c
+SET territory_geometry = ST_MULTI(t.territory_geometry)
+FROM territories t
+WHERE t.snatch_arena_code = c.snatch_arena_code AND t.user_id = c.user_id;`;
+
+const addColumnSnatchPatches = `
+ALTER TABLE snatch_patches
+ADD COLUMN contender_id INTEGER REFERENCES snatch_arena_contenders (id) ON DELETE CASCADE;`;
+
+const updateSnatchPatches = `
+UPDATE snatch_patches AS p
+SET contender_id = c.id
+FROM snatch_arena_contenders c
+WHERE c.snatch_arena_code = p.snatch_arena_code AND c.user_id = p.user_id`;
+
+const dropColumnUserIdSnatchPatches = `
+ALTER TABLE snatch_patches
+DROP COLUMN user_id;`;
+
+const dropColumnArenaCodeSnatchPatches = `
+ALTER TABLE snatch_patches
+DROP COLUMN snatch_arena_code;`;
+
+const alterColumnSnatchPatches = `
+ALTER TABLE snatch_patches
+ALTER COLUMN contender_id
+SET NOT NULL;`;
 
 const createFunctionSubtractTerritory = `
 CREATE OR REPLACE FUNCTION subtract_territory(contenderId INT, arenaCode CHAR(6))
@@ -101,12 +90,21 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;`;
 
+const dropTableTerritories = "DROP TABLE IF EXISTS territories;";
+
 export const dbV1MigrationQueryStatements = [
-  createFunctionGenerateUUIDCode,
   createTableDBVersion,
-  createTableUsers,
-  createTableSnatchArenas,
-  createTableSnatchArenaContenders,
-  createTableSnatchPatches,
+  dropPkSnatchArenaContenders,
+  snatchArenaContendersAddColumnId,
+  snatchArenaContendersAddTerritoryGeom,
+  snatchArenaContendersAddConstraintPk,
+  snatchArenaContendersAddConstraingUnique,
+  updateSnatchArenaContenders,
+  addColumnSnatchPatches,
+  updateSnatchPatches,
+  dropColumnUserIdSnatchPatches,
+  dropColumnArenaCodeSnatchPatches,
+  alterColumnSnatchPatches,
   createFunctionSubtractTerritory,
+  dropTableTerritories,
 ];
