@@ -34,10 +34,11 @@ export function parseGeoJSONField<
   outputKey: OutputKey,
   geojsonKind: Kind
 ): ParsedGeoJSON<T, InputKey, OutputKey, Kind>[] {
-  return records.map((record) => ({
-    ...record,
-    [outputKey]: record[inputKey]
-      ? (JSON.parse(record[inputKey] as string) as GeoJSONType<Kind>)
-      : null,
-  }));
+  return records.map((record) => {
+    const { [inputKey]: removed, ...rest } = record;
+    return {
+      ...rest,
+      [outputKey]: removed ? (JSON.parse(removed as string) as GeoJSONType<Kind>) : null,
+    } as ParsedGeoJSON<T, InputKey, OutputKey, Kind>;
+  });
 }
