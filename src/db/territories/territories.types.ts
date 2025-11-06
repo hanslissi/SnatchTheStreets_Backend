@@ -19,7 +19,7 @@ export type TerritoryWithOwnersRecordGeoJSONRaw = {
   readonly id: number;
   readonly snatch_arena_code: string;
   readonly territory_geometry_geojson_str: string;
-  readonly contender_owner_ids: Pick<ContenderRecord, "id">[];
+  readonly contender_co_owner_ids: Pick<ContenderRecord, "id">[];
 };
 
 export type TerritoryWithOwnersRecordGeoJSON = ParsedGeoJSON<
@@ -28,6 +28,11 @@ export type TerritoryWithOwnersRecordGeoJSON = ParsedGeoJSON<
   "territory_geometry_geojson",
   "multipolygon"
 >;
+
+export type SelectByExactOwnersData = {
+  arenaCode: string;
+  contenderOwnerIds: number[];
+}
 
 export type InsertTerritoryInput = {
   arenaCode: string;

@@ -5,7 +5,7 @@ import { validateBody } from "../../middlewares/validateRequestSchema";
 import { CreateNewPatchBody, handleCreatePatchBodySchema } from "./snatchPatches.schemas";
 import { createPatch } from "./snatchPatches.service";
 import { created, notFound, serverError } from "../../helpers/responseHelpers";
-import { AppError, AppErrorType } from "../../types/errors";
+import { AppError, AppErrorType, ResourceType } from "../../types/errors";
 
 export const handleCreatePatch = [
   // Only authenticated users can create patches
@@ -20,9 +20,14 @@ export const handleCreatePatch = [
     const vBody = req.validatedBody as CreateNewPatchBody;
 
     try {
-      await createPatch(loggedInUser.id, vBody.arenaCode, vBody.patchGeometry);
+      await createPatch(
+        loggedInUser.id,
+        vBody.arenaCode,
+        vBody.patchGeometry,
+        vBody.contenderCoOwnerIds
+      );
 
-      return created(res, "SnatchPatch");
+      return created(res, ResourceType.PATCH);
     } catch (error) {
       console.error("Error on snatch patch creation:", error);
 

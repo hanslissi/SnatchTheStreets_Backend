@@ -22,8 +22,3 @@ export type InsertContenderInput = {
   arenaCode: string;
   color: string;
 };
-
-export type UpdateEnemiesTerritoriesInput = {
-  contenderId: number;
-  arenaCode: string;
-};

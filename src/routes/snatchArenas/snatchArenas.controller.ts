@@ -29,7 +29,7 @@ import {
   getArenaContenders,
 } from "./snatchArenas.service";
 import { randomHexColor } from "../../util/colorUtils";
-import { AppError, AppErrorType } from "../../types/errors";
+import { AppError, AppErrorType, ResourceType } from "../../types/errors";
 
 export const handleCreateArena = [
   // Only authenticated users can create arenas
@@ -50,7 +50,7 @@ export const handleCreateArena = [
         createdByUserId: loggedInUser.id,
       });
 
-      return created(res, "SnatchArena", createdArena);
+      return created(res, ResourceType.ARENA, createdArena);
     } catch (error) {
       console.error("Error on snatch arena creation:", error);
 
@@ -156,7 +156,7 @@ export const handleJoinArena = [
         color: vBody.color ?? randomHexColor(),
       });
 
-      return created(res, "SnatchArenaContender", createdContender);
+      return created(res, ResourceType.CONTENDER, createdContender);
     } catch (error) {
       if (error instanceof AppError && error.type === AppErrorType.DATABASE_DUPLICATE) {
         // user is already a contender in this arena => idempotency
@@ -166,7 +166,7 @@ export const handleJoinArena = [
       console.error("Error on joining snatch area:", error);
 
       if (error instanceof AppError && error.type === AppErrorType.DATABASE_NOT_FOUND) {
-        return notFound(res, "SnatchArena", vParams.arenaCode);
+        return notFound(res, ResourceType.ARENA, vParams.arenaCode);
       }
 
       return serverError(res);

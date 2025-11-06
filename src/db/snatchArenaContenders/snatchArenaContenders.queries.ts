@@ -1,7 +1,6 @@
 import type {
   InsertContenderInput,
   SelectContenderIdInput,
-  UpdateEnemiesTerritoriesInput,
   ContenderUserRecord,
   ContenderRecord,
 } from "./snatchArenaContenders.types";
@@ -51,42 +50,5 @@ export const insertArenaContender = async (
     );
 
     return insertResult.rows[0];
-  });
-};
-
-/**
- * Update the territory for the contender that adds to their territory
- * (force multipolygon since inevitably this will happen anyways)
- * can be done only with providing patchId, since patches are already linked to a single contender => single territory
- */
-export const updateTerritoryAddPatch = async (patchId: number, dbClient?: PoolClient) => {
-  return await withDbClient(dbClient, async (client) => {
-    await client.query(
-      `UPDATE snatch_arena_contenders as c
-       SET territory_geometry = ST_MULTI (
-        COALESCE(
-          ST_UNION (c.territory_geometry, p.patch_geometry),
-          p.patch_geometry
-        )
-       )
-       FROM snatch_patches AS p
-       WHERE p.id = $1
-         AND c.id = p.contender_id`,
-      [patchId]
-    );
-  });
-};
-
-/**
- * Update all territories of other contenders (enemies) by subtracting the territory of a given contender (force multi)
- * @param updateData contenderId = the given contender that 'attacks' all others, arenaCode = the specific arena where it takes place
- */
-export const updateEnemiesTerritories = async (
-  updateData: UpdateEnemiesTerritoriesInput,
-  dbClient?: PoolClient
-) => {
-  return await withDbClient(dbClient, async (client) => {
-    const { contenderId, arenaCode } = updateData;
-    await client.query(`SELECT subtract_territory($1, $2)`, [contenderId, arenaCode]);
   });
 };
