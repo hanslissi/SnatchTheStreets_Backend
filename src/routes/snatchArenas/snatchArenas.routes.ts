@@ -4,6 +4,7 @@ import {
   handleGetAllArenas,
   handleGetArena,
   handleGetArenaContenders,
+  handleGetTerritories,
   handleJoinArena,
 } from "./snatchArenas.controller";
 
@@ -16,6 +17,8 @@ router.get("/", handleGetAllArenas);
 router.get("/:arenaCode", handleGetArena);
 
 router.get("/:arenaCode/contenders", handleGetArenaContenders);
+
+router.get("/:arenaCode/territories", handleGetTerritories);
 
 router.put("/:arenaCode/join", handleJoinArena);
 

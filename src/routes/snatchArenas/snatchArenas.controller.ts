@@ -8,6 +8,8 @@ import {
   getArenaContendersParamsSchema,
   GetArenaParams,
   getArenaParamsSchema,
+  GetTerritoriesParams,
+  getTerritoriesParamsSchema,
   JoinArenaBody,
   joinArenaBodySchema,
   JoinArenaParams,
@@ -27,6 +29,7 @@ import {
   getAllArenas,
   joinArena,
   getArenaContenders,
+  getArenaTerritories,
 } from "./snatchArenas.service";
 import { randomHexColor } from "../../util/colorUtils";
 import { AppError, AppErrorType, ResourceType } from "../../types/errors";
@@ -125,6 +128,34 @@ export const handleGetArenaContenders = [
       return okResource(res, contenders);
     } catch (error) {
       console.error("Error on finding all contenders:", error);
+
+      if (error instanceof AppError && error.type === AppErrorType.DATABASE_NOT_FOUND) {
+        return notFound(res, error.resourceTypeAffected, vParams.arenaCode);
+      }
+
+      return serverError(res);
+    }
+  },
+];
+
+export const handleGetTerritories = [
+  // Only authenticated users can get territories
+  ...checkAuth,
+
+  // Validate params structure (basically a required middleware)
+  validateParams(getTerritoriesParamsSchema),
+
+  // handleGetTerritories functionality with guaranteed params and logged in user
+  async (req: Request, res: Response) => {
+    const loggedInUser = req.loggedInUser as UserRecord;
+    const vParams = req.validatedParams as GetTerritoriesParams;
+
+    try {
+      const territories = await getArenaTerritories(loggedInUser, vParams.arenaCode);
+
+      return okResource(res, territories);
+    } catch (error) {
+      console.error("Error on finding all territories:", error);
 
       if (error instanceof AppError && error.type === AppErrorType.DATABASE_NOT_FOUND) {
         return notFound(res, error.resourceTypeAffected, vParams.arenaCode);

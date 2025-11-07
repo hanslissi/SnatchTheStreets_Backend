@@ -20,6 +20,7 @@ import {
   selectArenaByCode,
 } from "../../db/snatchArenas/snatchArenas.queries";
 import db from "../../db/db";
+import { selectTerritoriesByArenaCode } from "../../db/territories/territories.queries";
 
 /**
  * Creates a new SnatchArena and adds the creator as a contender
@@ -144,6 +145,39 @@ export const getArenaContenders = async (loggedInUser: UserRecord, arenaCode: st
     }
 
     return await selectContendersByArenaCode(arenaCode);
+  } catch (error) {
+    if (error instanceof AppError) throw error;
+
+    const dbAppError = mapDBError(error);
+    if (dbAppError) throw dbAppError;
+
+    throw unexpectedError(error);
+  }
+};
+
+/**
+ * Get all territories of an arena
+ * @param loggedInUser user data of the logged in user making the request
+ * @param arenaCode code of the arena
+ * @returns the territories if the arena is visible to the user
+ * @throws {AppError} db errors
+ * DATABASE_NOT_FOUND:CONTENDER: if the user is not a contender.
+ */
+export const getArenaTerritories = async (loggedInUser: UserRecord, arenaCode: string) => {
+  try {
+    // check if user is contender in arena (no permission to see otherwise)
+    const contenderId = await selectContenderId({ userId: loggedInUser.id, arenaCode });
+
+    if (contenderId === null) {
+      throw new AppError(
+        AppErrorType.DATABASE_NOT_FOUND,
+        `User with id ${loggedInUser.id} is not a contender in arena with code ${arenaCode}`,
+        null,
+        ResourceType.CONTENDER
+      );
+    }
+
+    return await selectTerritoriesByArenaCode(arenaCode);
   } catch (error) {
     if (error instanceof AppError) throw error;
 
