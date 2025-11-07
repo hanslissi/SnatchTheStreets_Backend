@@ -113,7 +113,7 @@ export const updateEnemiesTerritories = async (territoriId: number, dbClient?: P
   return await withDbClient(dbClient, async (client) => {
     await client.query(
       `UPDATE territories AS t
-      SET t.territory_geometry = ST_MULTI (
+      SET territory_geometry = ST_MULTI (
         ST_DIFFERENCE (
           t.territory_geometry,
           to_subtract_t.territory_geometry
