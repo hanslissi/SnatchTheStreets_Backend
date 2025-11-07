@@ -62,7 +62,7 @@ const upgradeDB = async () => {
 
     // print postgresql notices
     client.on("notice", (message) => {
-      console.log(DBUPGRADELOG, colorizeLogMsg(`PG-Notice: ${message}`, { color: "yellow" }));
+      console.log(DBUPGRADELOG, colorizeLogMsg(`PG-Notice: ${message.message}`, { color: "yellow" }));
     });
 
     await client.query("BEGIN");
