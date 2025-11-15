@@ -20,14 +20,14 @@ export const handleCreatePatch = [
     const vBody = req.validatedBody as CreateNewPatchBody;
 
     try {
-      await createPatch(
+      const createdPatch = await createPatch(
         loggedInUser.id,
         vBody.arenaCode,
         vBody.patchGeometry,
         vBody.contenderCoOwnerIds
       );
 
-      return created(res, ResourceType.PATCH);
+      return created(res, ResourceType.PATCH, createdPatch);
     } catch (error) {
       console.error("Error on snatch patch creation:", error);
 
