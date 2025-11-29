@@ -16,6 +16,7 @@ import {
   updateTerritoryAddPatch,
 } from "../../db/territories/territories.queries";
 import { insertTerritoryOwners } from "../../db/territoryOwners/territoryOwners.queries";
+import { PoolClient } from "pg";
 
 /**
  * Create a snatch patch and add it to the territory of the user, then update the other contenders territories
@@ -52,16 +53,17 @@ export const createPatch = async (
     // create territory or get existing one
     const { created, territoryId } = await createOrGetTerritory(
       arenaCode,
-      [contenderId, ...contenderCoOwnerIds],
-      patchGeometry
+      [...new Set([contenderId, ...contenderCoOwnerIds])], // dedup if contender is present already
+      patchGeometry,
+      dbClient
     );
-
+    
     // create new snatchpatch for the posting contender
     const createdPatch = await insertPatch(
       { addedByContenderId: contenderId, arenaCode, territoryId, patchGeometry },
       dbClient
     );
-
+    
     // union this new patch to the posting contender's territory, only if territory existed before
     if (!created) {
       await updateTerritoryAddPatch(createdPatch.id, dbClient);
@@ -88,32 +90,30 @@ export const createPatch = async (
 const createOrGetTerritory = async (
   arenaCode: string,
   contenderOwnerIds: number[],
-  territoryGeometry: GeoJSONPolygon | GeoJSONMultiPolygon
+  territoryGeometry: GeoJSONPolygon | GeoJSONMultiPolygon,
+  dbClient: PoolClient
 ): Promise<{ created: boolean; territoryId: number }> => {
-  const dbClient = await db.connect();
+  const existingTerritory = await selectTerritoryByExactOwners(
+    { arenaCode, contenderOwnerIds },
+    dbClient
+  );
 
-  try {
-    const existingTerritory = await selectTerritoryByExactOwners(
-      { arenaCode, contenderOwnerIds },
-      dbClient
-    );
-
-    if (existingTerritory) {
-      return {
-        created: false,
-        territoryId: existingTerritory.id,
-      };
-    }
-
-    // Create new territory with all owners if none yet exists for these exact owners
-    const createdTerritory = await insertTerritory({ arenaCode, territoryGeometry });
-    await insertTerritoryOwners({ arenaCode, contenderOwnerIds, territoryId: createdTerritory.id });
-
+  if (existingTerritory) {
     return {
-      created: true,
-      territoryId: createdTerritory.id,
+      created: false,
+      territoryId: existingTerritory.id,
     };
-  } finally {
-    dbClient.release();
   }
+
+  // Create new territory with all owners if none yet exists for these exact owners
+  const createdTerritory = await insertTerritory({ arenaCode, territoryGeometry }, dbClient);
+  await insertTerritoryOwners(
+    { arenaCode, contenderOwnerIds, territoryId: createdTerritory.id },
+    dbClient
+  );
+
+  return {
+    created: true,
+    territoryId: createdTerritory.id,
+  };
 };
