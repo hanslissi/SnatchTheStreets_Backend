@@ -6,7 +6,7 @@ export type InsertTerritoryOwnerInput = {
 }
 
 export type TerritoryOwnerRecord = {
-  contender_id: number;
-  territory_id: number;
-  snatch_arena_code: string;
+  readonly contender_id: number;
+  readonly territory_id: number;
+  readonly snatch_arena_code: string;
 }

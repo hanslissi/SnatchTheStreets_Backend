@@ -110,7 +110,7 @@ const snatchArenaContendersDropColumnTerritoryGeometry = `
 ALTER TABLE snatch_arena_contenders
 DROP COLUMN territory_geometry;`;
 
-const dropSubstractTerritoryFunction = "DROP FUNCTION subtract_territory;";
+const dropSubtractTerritoryFunction = "DROP FUNCTION subtract_territory;";
 
 export const dbV2MigrationQueryStatements = [
   createTableTerritories,
@@ -127,5 +127,5 @@ export const dbV2MigrationQueryStatements = [
   snatchPatchesSnatchArenaContendersFK,
   snatchPatchesTerritoriesFK,
   snatchArenaContendersDropColumnTerritoryGeometry,
-  dropSubstractTerritoryFunction,
+  dropSubtractTerritoryFunction,
 ];

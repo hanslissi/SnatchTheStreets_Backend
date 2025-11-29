@@ -7,7 +7,7 @@ import db from "../db";
  * @param dbClient - Optional client (reused if provided, e.g., in transactions)
  * @param operation - function that's called with the correct client.
  * @returns The operation's result
- */export const withDbClient = async<T> (
+ */ export const withDbClient = async <T>(
   dbClient: PoolClient | undefined,
   operation: (client: PoolClient) => Promise<T>
 ) => {

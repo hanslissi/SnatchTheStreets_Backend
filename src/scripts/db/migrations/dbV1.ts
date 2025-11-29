@@ -20,7 +20,7 @@ const snatchArenaContendersAddConstraintPk = `
 ALTER TABLE snatch_arena_contenders
 ADD CONSTRAINT snatch_arena_contenders_pkey PRIMARY KEY (id);`;
 
-const snatchArenaContendersAddConstraingUnique = `
+const snatchArenaContendersAddConstraintUnique = `
 ALTER TABLE snatch_arena_contenders
 ADD CONSTRAINT snatch_arena_contenders_unique UNIQUE (snatch_arena_code, user_id);`;
 
@@ -98,7 +98,7 @@ export const dbV1MigrationQueryStatements = [
   snatchArenaContendersAddColumnId,
   snatchArenaContendersAddTerritoryGeom,
   snatchArenaContendersAddConstraintPk,
-  snatchArenaContendersAddConstraingUnique,
+  snatchArenaContendersAddConstraintUnique,
   updateSnatchArenaContenders,
   addColumnSnatchPatches,
   updateSnatchPatches,
