@@ -57,13 +57,13 @@ export const createPatch = async (
       patchGeometry,
       dbClient
     );
-    
+
     // create new snatchpatch for the posting contender
     const createdPatch = await insertPatch(
       { addedByContenderId: contenderId, arenaCode, territoryId, patchGeometry },
       dbClient
     );
-    
+
     // union this new patch to the posting contender's territory, only if territory existed before
     if (!created) {
       await updateTerritoryAddPatch(createdPatch.id, dbClient);

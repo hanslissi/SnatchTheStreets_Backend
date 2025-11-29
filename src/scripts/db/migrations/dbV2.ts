@@ -57,7 +57,7 @@ BEGIN
     IF contender_rec.territory_geometry IS NOT NULL THEN
       -- for every contender insert a new territory only if it's not null
       INSERT INTO territories (snatch_arena_code, territory_geometry)
-      VALUES (contender_rec.snatch_arena_code, contender_rec.territory_geometry)
+      VALUES (contender_rec.snatch_arena_code, ST_MakeValid(contender_rec.territory_geometry, 'method=structure'))
       RETURNING id INTO new_territory_id;
 
       -- insert contender as owner in territory_owners

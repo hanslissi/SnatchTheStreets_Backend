@@ -19,7 +19,7 @@ export const insertTerritory = async (
 
     const insertResult = await client.query<TerritoryRecordGeoJSONRaw>(
       `INSERT INTO territories (snatch_arena_code, territory_geometry) 
-      VALUES ($1, ST_SetSRID(ST_MULTI(ST_GeomFromGeoJSON($2)), 4326))
+      VALUES ($1, ST_SetSRID(ST_Multi(ST_MakeValid(ST_GeomFromGeoJSON($2), 'method=structure')), 4326))
       RETURNING id, snatch_arena_code, ST_AsGeoJSON(territory_geometry) as territory_geometry_geojson_str`,
       [arenaCode, JSON.stringify(territoryGeometry)]
     );
