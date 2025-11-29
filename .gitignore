@@ -3,3 +3,5 @@ build
 uploads
 
 .env
+
+queryTester.ts
