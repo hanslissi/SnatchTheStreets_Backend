@@ -39,22 +39,12 @@ export const mapDBError = (error: unknown) => {
   if (!(error instanceof DatabaseError)) return null;
 
   switch (error.code) {
-    case "S4002": // Custom db error snatch_arena not found
-      throw new AppError(
-        AppErrorType.DATABASE_NOT_FOUND,
-        `Referenced resource doesn't exist: ${error.detail}`,
-        error,
-        ResourceType.ARENA
-      );
-    case "S4003": // Custom db error snatch_arena_contender not in arena
-      throw new AppError(
-        AppErrorType.DATABASE_NOT_FOUND,
-        `Referenced resource doesn't exist: ${error.detail}`,
-        error,
-        ResourceType.CONTENDER
-      );
     case "23505": // PostgreSQL unique violation
-      return new AppError(AppErrorType.DATABASE_DUPLICATE, `Duplicate data: ${error.detail}`, error);
+      return new AppError(
+        AppErrorType.DATABASE_DUPLICATE,
+        `Duplicate data: ${error.detail}`,
+        error
+      );
     case "23503": // PostgreSQL foreign key violation
       return new AppError(
         AppErrorType.DATABASE_NOT_FOUND,

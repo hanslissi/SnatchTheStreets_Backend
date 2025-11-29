@@ -1,8 +1,9 @@
 import { geoJSONPolygonSchema } from "../../types/geoSchemas";
 import z from "zod";
 
-export const handleCreateSnatchPatchBodySchema = z.object({
+export const handleCreatePatchBodySchema = z.object({
   patchGeometry: geoJSONPolygonSchema,
   arenaCode: z.string().length(6),
+  contenderCoOwnerIds: z.number().array(),
 });
-export type CreateNewSnatchPatchBody = z.infer<typeof handleCreateSnatchPatchBodySchema>;
+export type CreateNewPatchBody = z.infer<typeof handleCreatePatchBodySchema>;

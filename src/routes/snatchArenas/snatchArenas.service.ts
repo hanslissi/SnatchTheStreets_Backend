@@ -1,5 +1,5 @@
-import { InsertSnatchArenaContenderInput } from "../../db/snatchArenaContenders/snatchArenaContenders.types";
-import { InsertSnatchArenaInput } from "../../db/snatchArenas/snatchArenas.types";
+import { InsertContenderInput } from "../../db/snatchArenaContenders/snatchArenaContenders.types";
+import { InsertArenaInput } from "../../db/snatchArenas/snatchArenas.types";
 import { randomHexColor } from "../../util/colorUtils";
 import {
   AppError,
@@ -9,17 +9,18 @@ import {
   unexpectedError,
 } from "../../types/errors";
 import {
-  insertSnatchArenaContender,
+  insertArenaContender,
   selectContenderId,
   selectContendersByArenaCode,
 } from "../../db/snatchArenaContenders/snatchArenaContenders.queries";
 import { UserRecord } from "../../db/users/users.types";
 import {
-  insertSnatchArena,
-  selectJoinedSnatchArenas,
-  selectSnatchArenaByCode,
+  insertArena,
+  selectJoinedArenas,
+  selectArenaByCode,
 } from "../../db/snatchArenas/snatchArenas.queries";
 import db from "../../db/db";
+import { selectTerritoriesByArenaCode } from "../../db/territories/territories.queries";
 
 /**
  * Creates a new SnatchArena and adds the creator as a contender
@@ -27,16 +28,16 @@ import db from "../../db/db";
  * @returns the newly created arena resource
  * @throws {AppError} db errors
  */
-export const createSnatchArena = async (arenaData: InsertSnatchArenaInput) => {
+export const createArena = async (arenaData: InsertArenaInput) => {
   const dbClient = await db.connect();
   try {
     await dbClient.query("BEGIN");
 
     // Create snatch arena with the logged in user as the creator
-    const createdArena = await insertSnatchArena(arenaData, dbClient);
+    const createdArena = await insertArena(arenaData, dbClient);
 
     // Add the creator as a contender to the arena
-    await insertSnatchArenaContender(
+    await insertArenaContender(
       {
         userId: arenaData.createdByUserId,
         arenaCode: createdArena.arena_code,
@@ -65,9 +66,9 @@ export const createSnatchArena = async (arenaData: InsertSnatchArenaInput) => {
  * @returns All snatch arenas means only the ones the user can actually see => the joined ones
  * @throws {AppError} db errors
  */
-export const getAllSnatchArenas = async (loggedInUser: UserRecord) => {
+export const getAllArenas = async (loggedInUser: UserRecord) => {
   try {
-    return await selectJoinedSnatchArenas(loggedInUser.id);
+    return await selectJoinedArenas(loggedInUser.id);
   } catch (error) {
     const dbAppError = mapDBError(error);
     if (dbAppError) throw dbAppError;
@@ -85,7 +86,7 @@ export const getAllSnatchArenas = async (loggedInUser: UserRecord) => {
  * DATABASE_NOT_FOUND:CONTENDER: if the user is not a contender. (also if arena doesnt exist)
  * DATABASE_NOT_FOUND:ARENA: if arena doesnt exist (should not really happen cause if arena doesnt exist, user is not a contender anyways)
  */
-export const getSnatchArena = async (loggedInUser: UserRecord, arenaCode: string) => {
+export const getArena = async (loggedInUser: UserRecord, arenaCode: string) => {
   try {
     // check if user is contender in arena (no permission to see otherwise)
     const contenderId = await selectContenderId({ userId: loggedInUser.id, arenaCode });
@@ -99,7 +100,7 @@ export const getSnatchArena = async (loggedInUser: UserRecord, arenaCode: string
       );
     }
 
-    const arena = await selectSnatchArenaByCode(arenaCode);
+    const arena = await selectArenaByCode(arenaCode);
 
     if (arena === null) {
       throw new AppError(
@@ -129,7 +130,7 @@ export const getSnatchArena = async (loggedInUser: UserRecord, arenaCode: string
  * @throws {AppError} db errors
  * DATABASE_NOT_FOUND:CONTENDER: if the user is not a contender.
  */
-export const getSnatchArenaContenders = async (loggedInUser: UserRecord, arenaCode: string) => {
+export const getArenaContenders = async (loggedInUser: UserRecord, arenaCode: string) => {
   try {
     // check if user is contender in arena (no permission to see otherwise)
     const contenderId = await selectContenderId({ userId: loggedInUser.id, arenaCode });
@@ -155,15 +156,48 @@ export const getSnatchArenaContenders = async (loggedInUser: UserRecord, arenaCo
 };
 
 /**
+ * Get all territories of an arena
+ * @param loggedInUser user data of the logged in user making the request
+ * @param arenaCode code of the arena
+ * @returns the territories if the arena is visible to the user
+ * @throws {AppError} db errors
+ * DATABASE_NOT_FOUND:CONTENDER: if the user is not a contender.
+ */
+export const getArenaTerritories = async (loggedInUser: UserRecord, arenaCode: string) => {
+  try {
+    // check if user is contender in arena (no permission to see otherwise)
+    const contenderId = await selectContenderId({ userId: loggedInUser.id, arenaCode });
+
+    if (contenderId === null) {
+      throw new AppError(
+        AppErrorType.DATABASE_NOT_FOUND,
+        `User with id ${loggedInUser.id} is not a contender in arena with code ${arenaCode}`,
+        null,
+        ResourceType.CONTENDER
+      );
+    }
+
+    return await selectTerritoriesByArenaCode(arenaCode);
+  } catch (error) {
+    if (error instanceof AppError) throw error;
+
+    const dbAppError = mapDBError(error);
+    if (dbAppError) throw dbAppError;
+
+    throw unexpectedError(error);
+  }
+};
+
+/**
  * Join an arana => user gets added to contenders
  * @param arenaContenderData  userId = user that wants to join, arenaCode = arena to join, color = color of the contender
  * @returns the contenders if the arena is visible to the user
  * @throws {AppError} db errors
  */
-export const joinSnatchArena = async (arenaContenderData: InsertSnatchArenaContenderInput) => {
+export const joinArena = async (arenaContenderData: InsertContenderInput) => {
   try {
     // Add the user as a contender to the arena
-    return await insertSnatchArenaContender(arenaContenderData);
+    return await insertArenaContender(arenaContenderData);
   } catch (error) {
     const dbAppError = mapDBError(error);
     if (dbAppError) throw dbAppError;

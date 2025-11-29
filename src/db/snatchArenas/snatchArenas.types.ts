@@ -1,13 +1,13 @@
-export type SnatchArenaRecord = {
-  arena_code: string;
-  title: string;
-  created_by_user_id: number;
-  created_at: Date;
-  started_at?: Date;
-  ended_at?: Date;
+export type ArenaRecord = {
+  readonly arena_code: string;
+  readonly title: string;
+  readonly created_by_user_id: number;
+  readonly created_at: Date;
+  readonly started_at: Date | null;
+  readonly ended_at: Date | null;
 };
 
-export type InsertSnatchArenaInput = {
+export type InsertArenaInput = {
   title: string;
   createdByUserId: number;
   startedAt?: Date;

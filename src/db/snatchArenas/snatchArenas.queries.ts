@@ -1,30 +1,22 @@
-import { InsertSnatchArenaInput, SnatchArenaRecord } from "./snatchArenas.types";
-import { PoolClient } from "pg";
-import db from "../db";
+import type { InsertArenaInput, ArenaRecord } from "./snatchArenas.types";
+import type { PoolClient } from "pg";
+import { withDbClient } from "../utils/withDbClient";
 
-export const selectSnatchArenaByCode = async (code: string, dbClient?: PoolClient) => {
-  const client = dbClient ?? (await db.connect());
-  try {
-    const arenaResult = await client.query<SnatchArenaRecord>(
+export const selectArenaByCode = async (code: string, dbClient?: PoolClient) => {
+  return await withDbClient(dbClient, async (client) => {
+    const arenaResult = await client.query<ArenaRecord>(
       `SELECT arena_code, title, created_by_user_id, created_at, started_at, ended_at 
        FROM snatch_arenas 
        WHERE arena_code = $1`,
       [code]
     );
     return arenaResult.rows[0] ? arenaResult.rows[0] : null;
-  } finally {
-    if (!dbClient) {
-      // immediately release it if we created a new one
-      client.release();
-    }
-  }
+  });
 };
 
-export const selectJoinedSnatchArenas = async (userId: number, dbClient?: PoolClient) => {
-  const client = dbClient ?? (await db.connect());
-
-  try {
-    const arenasResult = await client.query<SnatchArenaRecord>(
+export const selectJoinedArenas = async (userId: number, dbClient?: PoolClient) => {
+  return await withDbClient(dbClient, async (client) => {
+    const arenasResult = await client.query<ArenaRecord>(
       `SELECT a.arena_code, a.title, a.created_by_user_id, a.created_at, a.started_at, a.ended_at
        FROM snatch_arenas as a
        INNER JOIN snatch_arena_contenders as c ON c.snatch_arena_code = a.arena_code
@@ -32,34 +24,19 @@ export const selectJoinedSnatchArenas = async (userId: number, dbClient?: PoolCl
       [userId]
     );
     return arenasResult.rows;
-  } finally {
-    if (!dbClient) {
-      // immediately release it if we created a new one
-      client.release();
-    }
-  }
+  });
 };
 
-export const insertSnatchArena = async (
-  arenaData: InsertSnatchArenaInput,
-  dbClient?: PoolClient
-) => {
-  const client = dbClient ?? (await db.connect());
-  const { title, createdByUserId, startedAt } = arenaData;
-
-  try {
-    const insertResult = await client.query<SnatchArenaRecord>(
+export const insertArena = async (arenaData: InsertArenaInput, dbClient?: PoolClient) => {
+  return await withDbClient(dbClient, async (client) => {
+    const { title, createdByUserId, startedAt } = arenaData;
+    const insertResult = await client.query<ArenaRecord>(
       `INSERT INTO snatch_arenas (title, created_by_user_id, started_at, created_at)
-       VALUES ($1, $2, $3, current_timestamp)
-       RETURNING *`,
+         VALUES ($1, $2, $3, current_timestamp)
+         RETURNING *`,
       [title, createdByUserId, startedAt]
     );
 
     return insertResult.rows[0];
-  } finally {
-    if (!dbClient) {
-      // immediately release it if we created a new one
-      client.release();
-    }
-  }
+  });
 };

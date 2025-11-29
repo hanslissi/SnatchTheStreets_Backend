@@ -6,11 +6,11 @@ export type InsertUserInput = {
 };
 
 export type UserRecord = {
-  id: number;
-  google_id: string;
-  email: string;
-  username: string;
-  profile_picture_url?: string;
-  created_at: Date;
-  last_active_at: Date;
+  readonly id: number;
+  readonly google_id: string;
+  readonly email: string;
+  readonly username: string;
+  readonly profile_picture_url?: string;
+  readonly created_at: Date;
+  readonly last_active_at: Date;
 };

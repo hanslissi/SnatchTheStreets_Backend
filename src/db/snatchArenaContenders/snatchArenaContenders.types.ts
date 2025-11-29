@@ -1,41 +1,24 @@
-import { GeoJSONMultiPolygon } from "../../types/geoSchemas";
+import { UserRecord } from "../users/users.types";
 
 export type SelectContenderIdInput = {
-  userId: number;
-  arenaCode: string;
+  readonly userId: number;
+  readonly arenaCode: string;
 };
 
-export type SnatchArenaContenderRecordRaw = {
-  id: number;
-  user_id: number;
-  snatch_arena_code: string;
-  color: string;
-  territory_geometry: string;
-  joined_at: Date;
-  left_at?: Date;
-  username: string;
-  profile_picture_url: string;
+export type ContenderRecord = {
+  readonly id: number;
+  readonly user_id: number;
+  readonly snatch_arena_code: string;
+  readonly color: string;
+  readonly joined_at: Date;
+  readonly left_at: Date | null;
 };
 
-export type SnatchArenaContenderRecord = {
-  id: number;
-  user_id: number;
-  snatch_arena_code: string;
-  color: string;
-  territory_geometry: GeoJSONMultiPolygon;
-  joined_at: Date;
-  left_at?: Date;
-  username: string;
-  profile_picture_url: string;
-};
+export type ContenderUserRecord = ContenderRecord &
+  Pick<UserRecord, "username" | "profile_picture_url">;
 
-export type InsertSnatchArenaContenderInput = {
+export type InsertContenderInput = {
   userId: number;
   arenaCode: string;
   color: string;
-};
-
-export type UpdateEnemiesTerritoriesInput = {
-  contenderId: number;
-  arenaCode: string;
 };
