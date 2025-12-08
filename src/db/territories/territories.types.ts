@@ -33,8 +33,3 @@ export type SelectByExactOwnersData = {
   arenaCode: string;
   contenderOwnerIds: number[];
 }
-
-export type InsertTerritoryInput = {
-  arenaCode: string;
-  territoryGeometry: GeoJSONPolygon | GeoJSONMultiPolygon;
-};

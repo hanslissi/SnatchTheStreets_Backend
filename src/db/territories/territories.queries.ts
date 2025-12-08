@@ -1,6 +1,5 @@
 import { PoolClient } from "pg";
 import type {
-  InsertTerritoryInput,
   SelectByExactOwnersData,
   TerritoryRecordGeoJSON,
   TerritoryRecordGeoJSONRaw,
@@ -10,18 +9,13 @@ import type {
 import { withDbClient } from "../utils/withDbClient";
 import { parseGeoJSONField } from "../../util/geojsonUtils";
 
-export const insertTerritory = async (
-  territoryData: InsertTerritoryInput,
-  dbClient?: PoolClient
-) => {
+export const insertEmptyTerritory = async (arenaCode: string, dbClient?: PoolClient) => {
   return await withDbClient(dbClient, async (client) => {
-    const { arenaCode, territoryGeometry } = territoryData;
-
     const insertResult = await client.query<TerritoryRecordGeoJSONRaw>(
       `INSERT INTO territories (snatch_arena_code, territory_geometry) 
-      VALUES ($1, ST_SetSRID(ST_Multi(ST_MakeValid(ST_GeomFromGeoJSON($2), 'method=structure')), 4326))
+      VALUES ($1, ST_GeomFromText('MULTIPOLYGON EMPTY', 4326))
       RETURNING id, snatch_arena_code, ST_AsGeoJSON(territory_geometry) as territory_geometry_geojson_str`,
-      [arenaCode, JSON.stringify(territoryGeometry)]
+      [arenaCode]
     );
 
     return parseGeoJSONField(
