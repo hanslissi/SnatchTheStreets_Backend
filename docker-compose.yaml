@@ -1,0 +1,19 @@
+services:
+  sts_db:
+    build:
+      context: ./db # set context to the db directory
+      dockerfile: Dockerfile # in ./db/Dockerfile
+    container_name: sts_db_postgres
+    env_file:
+      - .env # use all environment variables from the .env file
+    environment: # https://hub.docker.com/_/postgres#environment-variables
+      POSTGRES_PASSWORD: ${POSTGRES_DB_SUPERUSER_PASSWORD} # postgres superuser pw
+      POSTGRES_USER: postgres # postgres superuser name
+      POSTGRES_DB: ${POSTGRES_DB_APP_DB_NAME} # db name 
+    ports:
+      - 5432:5432 # Host port : internal port
+    volumes:
+      - data_sts_db_postgres:/var/lib/postgresql
+
+volumes:
+  data_sts_db_postgres:
