@@ -69,7 +69,7 @@ POSTGRES_DB_APP_HOST= # db hostname
 POSTGRES_DB_APP_PORT= # db port
 POSTGRES_DB_APP_DB_NAME= # db name
 
-## Frontend application
-FRONTEND_BASE_URL= # url to frontend
+## Postgres for db only
+POSTGRES_DB_SUPERUSER_PASSWORD= # db password for postgres only used for init of db
 
 ```
