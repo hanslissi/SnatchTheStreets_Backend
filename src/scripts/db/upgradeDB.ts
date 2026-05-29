@@ -3,7 +3,7 @@ import { DatabaseError, PoolClient } from "pg";
 import { colorizeLogMsg } from "../../util/loggingUtils";
 import { dbV1MigrationQueryStatements } from "./migrations/dbV1";
 import { dbV2MigrationQueryStatements } from "./migrations/dbV2";
-import db from "../../db/db";
+import migratorDb from "./db_migrator";
 
 type DBMigration = {
   description: string;
@@ -44,7 +44,7 @@ const setDBVersion = async (version: number, dbClient: PoolClient) => {
 };
 
 const getCurrentDBVersion = async () => {
-  const client = await db.connect();
+  const client = await migratorDb.connect();
   try {
     return (await client.query<{ version: number }>("SELECT MAX(version) version FROM db_version"))
       .rows[0].version;
@@ -56,7 +56,7 @@ const getCurrentDBVersion = async () => {
 };
 
 const upgradeDB = async () => {
-  const client = await db.connect();
+  const client = await migratorDb.connect();
   try {
     console.log(DBUPGRADELOG, colorizeLogMsg("Starting db upgrade workflow", { color: "cyan" }));
 
