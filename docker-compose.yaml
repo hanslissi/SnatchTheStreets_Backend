@@ -11,7 +11,7 @@ services:
       POSTGRES_USER: postgres # postgres superuser name
       POSTGRES_DB: ${POSTGRES_DB_APP_DB_NAME} # db name 
     ports:
-      - 5432:5432 # Host port : internal port
+      - 5433:5432 # Host port : internal port
     volumes:
       - data_sts_db_postgres:/var/lib/postgresql
 
