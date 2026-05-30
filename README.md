@@ -5,6 +5,9 @@
 ## Project Structure directories
 .
 ├── @types
+├── db                          # postgres db initializer config
+│ ├── /init                     # initdb scripts that run when container is completely fresh
+│ └── Dockerfile
 ├── src
 │ ├── /constants
 │ ├── /db                       # db queries
@@ -29,6 +32,7 @@
 │ └── server.ts
 ├── .env                        # environmental vars
 ├── .nvmrc                      # used node version
+├── docker-compose.yaml         # docker compose file for database + app
 ├── README.md
 ├── ecosystem.config.js         # pm2 config
 ├── nodemon.json                # nodemon config
@@ -77,3 +81,24 @@ POSTGRES_DB_APP_MIGRATOR_PASSWORD= # db migration user password
 POSTGRES_DB_SUPERUSER_PASSWORD= # db password for postgres only used for init of db
 
 ```
+
+## Docker setup 🐋
+
+### Postgres + PostGIS container
+
+I'm using the [postgis/postgis docker image](https://hub.docker.com/r/postgis/postgis/) that is
+based on the [postgres docker image](https://hub.docker.com/_/postgres). Why not `postgres`? Because
+it doesn't have the PostGIS extension installed which I need for storing geographical data and then
+this would fail:
+```sql
+CREATE EXTENSION IF NOT EXISTS postgis;
+``` 
+
+The `postgres` image (and therefore `postgis/postgis`) have a special folder at
+`/docker-entrypoint-initdb.d` where they execute any `*.sh`/`*.sql` scripts when the container
+starts with empty data (with a completely fresh volume f.e.). They execute in sorted name order.
+[More info in docs](https://hub.docker.com/_/postgres#initialization-scripts)
+
+I chose to have `.sh` scripts that call a respective `.sql` script, which uses environment
+variables. The `.sh` script first substitutes the env variables using `envsubst` and then proceeds
+to execute it on the db using the correct user.
