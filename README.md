@@ -102,3 +102,14 @@ starts with empty data (with a completely fresh volume f.e.). They execute in so
 I chose to have `.sh` scripts that call a respective `.sql` script, which uses environment
 variables. The `.sh` script first substitutes the env variables using `envsubst` and then proceeds
 to execute it on the db using the correct user.
+
+## DB Schemas
+
+The database went through multiple versions, but I documented everything here visually:
+
+- [Snatch the Streets DB v0](https://dbdiagram.io/d/68b8b52461a46d388e53ae78)
+- [Snatch the Streets DB v1](https://dbdiagram.io/d/68b8b48a61a46d388e53a1b7)
+- [Snatch the Streets DB v2](https://dbdiagram.io/d/68ffcca3357668b732dcc838)
+
+No matter on which version the db starts there is a migration script to the newest version that runs
+on startup.
