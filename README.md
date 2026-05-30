@@ -63,11 +63,15 @@ GOOGLE_CLIENT_SECRET= # this as well
 JWT_SECRET= # you should know that
 
 ## Postgres in app
-POSTGRES_DB_APP_USER= # db user for app
-POSTGRES_DB_APP_PASSWORD= # db user password for app
+POSTGRES_DB_APP_USER= # db app user (DML only)
+POSTGRES_DB_APP_PASSWORD= # db app user password
 POSTGRES_DB_APP_HOST= # db hostname
 POSTGRES_DB_APP_PORT= # db port
 POSTGRES_DB_APP_DB_NAME= # db name
+
+## Postgres migrator (for migration scripts before startup)
+POSTGRES_DB_APP_MIGRATOR_USER= # db migration user for migration (DML + DDL)
+POSTGRES_DB_APP_MIGRATOR_PASSWORD= # db migration user password
 
 ## Postgres for db only
 POSTGRES_DB_SUPERUSER_PASSWORD= # db password for postgres only used for init of db
