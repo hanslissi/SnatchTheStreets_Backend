@@ -1,5 +1,7 @@
 services:
   sts_db:
+    networks:
+      - sts_docker_network # be part of the same docker network, so they can communicate with each other
     build:
       context: ./db # set context to the db directory
       dockerfile: Dockerfile # in ./db/Dockerfile
@@ -14,6 +16,36 @@ services:
       - 5433:5432 # Host port : internal port
     volumes:
       - data_sts_db_postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 30s # check interval while container is started
+      timeout: 5s
+      retries: 3
+      start_period: 10s # check interval during start period
+
+  sts_api:
+    networks:
+      - sts_docker_network # be part of the same docker network, so they can communicate with each other
+    build:
+      context: . # set context to here
+      dockerfile: Dockerfile
+      args:
+        NODE_ENV: ${NODE_ENV}
+    container_name: sts_api_backend
+    env_file:
+      - .env
+    environment:
+      POSTGRES_DB_APP_HOST: sts_db # override .env value because the containers need to communicate within their network
+      POSTGRES_DB_APP_PORT: 5432 # override as well => db containers internal port
+    ports:
+      - ${APP_PORT}:${APP_PORT}
+    depends_on:
+      sts_db: # only start if healthcheck of db is ok
+        condition: service_healthy
+        restart: true
 
 volumes:
   data_sts_db_postgres:
+
+networks:
+  sts_docker_network:

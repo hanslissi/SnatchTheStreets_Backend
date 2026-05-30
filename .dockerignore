@@ -1,0 +1,3 @@
+# Ignore for root Dockerfile
+node_modules
+db
