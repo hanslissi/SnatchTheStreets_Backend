@@ -14,6 +14,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB_APP_DB_NAME} # db name 
     ports:
       - 5433:5432 # Host port : internal port
+    restart: unless-stopped # restart service when server reboots, ...
     volumes:
       - data_sts_db_postgres:/var/lib/postgresql
     healthcheck:
@@ -39,6 +40,7 @@ services:
       POSTGRES_DB_APP_PORT: 5432 # override as well => db containers internal port
     ports:
       - ${APP_PORT}:${APP_PORT}
+    restart: unless-stopped # restart service when server reboots, ...
     depends_on:
       sts_db: # only start if healthcheck of db is ok
         condition: service_healthy
